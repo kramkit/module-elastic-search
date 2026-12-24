@@ -1,0 +1,123 @@
+{
+    "kramkit_search_rule": {
+        "column": {
+            "rule_id": true,
+            "store_id": true,
+            "is_active": true,
+            "priority": true,
+            "name": true,
+            "match_type": true,
+            "phrase": true,
+            "action": true,
+            "value": true,
+            "weight": true,
+            "starts_at": true,
+            "ends_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "KRAMKIT_SEARCH_RULE_STORE_ID_IS_ACTIVE_MATCH_TYPE_PHRASE": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_SEARCH_RULE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_search_metric": {
+        "column": {
+            "metric_id": true,
+            "store_id": true,
+            "day": true,
+            "phrase": true,
+            "source": true,
+            "searches": true,
+            "misses": true,
+            "clicks": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_SEARCH_METRIC_STORE_ID_STORE_STORE_ID": true,
+            "KRAMKIT_SEARCH_METRIC_STORE_ID_DAY_PHRASE_SOURCE": true
+        }
+    },
+    "kramkit_search_click": {
+        "column": {
+            "click_id": true,
+            "store_id": true,
+            "day": true,
+            "product_id": true,
+            "clicks": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_SEARCH_CLICK_STORE_ID_STORE_STORE_ID": true,
+            "KRAMKIT_SEARCH_CLICK_STORE_ID_DAY_PRODUCT_ID": true
+        }
+    },
+    "kramkit_search_nonce": {
+        "column": {
+            "nonce": true,
+            "expires_at": true
+        },
+        "index": {
+            "KRAMKIT_SEARCH_NONCE_EXPIRES_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_search_neighbors": {
+        "column": {
+            "store_id": true,
+            "phrase": true,
+            "candidates": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_SEARCH_NEIGHBORS_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_search_history": {
+        "column": {
+            "customer_id": true,
+            "store_id": true,
+            "entries": true,
+            "updated_at": true
+        },
+        "index": {
+            "KRAMKIT_SEARCH_HISTORY_UPDATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_SEARCH_HISTORY_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true,
+            "KRAMKIT_SEARCH_HISTORY_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_search_ai_usage": {
+        "column": {
+            "store_id": true,
+            "day": true,
+            "inputs": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_SEARCH_AI_USAGE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_search_session": {
+        "column": {
+            "store_id": true,
+            "day": true,
+            "session_key": true,
+            "searches": true,
+            "misses": true
+        },
+        "index": {
+            "KRAMKIT_SEARCH_SESSION_DAY": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_SEARCH_SESSION_STORE_ID_STORE_STORE_ID": true
+        }
+    }
+}

@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+use KramKit\ElasticSearch\Block\Widget\Search;
+use Magento\Framework\Escaper;
+
+/** @var Search $block */
+/** @var Escaper $escaper */
+if ($block->isAutocompleteEnabled()):
+    echo $block->renderAutocomplete(); // phpcs:ignore Magento2.Security.LanguageConstruct.DirectOutput
+else:
+    $autocomplete = $block->getAutocomplete();
+    $search = $autocomplete->getSearchHelper();
+    $inputId = 'kk-widget-search-' . bin2hex(random_bytes(8));
+    ?>
+    <form class="kk-widget-search" role="search" method="get"
+          action="<?= $escaper->escapeUrl($search->getResultUrl()) ?>">
+        <?php foreach ($autocomplete->getFormFields($block) as $field): ?>
+            <input type="hidden" name="<?= $escaper->escapeHtmlAttr($field['name']) ?>"
+                   value="<?= $escaper->escapeHtmlAttr($field['value']) ?>">
+        <?php endforeach; ?>
+        <label for="<?= $escaper->escapeHtmlAttr($inputId) ?>"><?= $escaper->escapeHtml(__('Search')) ?></label>
+        <input id="<?= $escaper->escapeHtmlAttr($inputId) ?>" type="search"
+               name="<?= $escaper->escapeHtmlAttr($search->getQueryParamName()) ?>">
+        <button type="submit"><?= $escaper->escapeHtml(__('Search')) ?></button>
+    </form>
+<?php endif; ?>

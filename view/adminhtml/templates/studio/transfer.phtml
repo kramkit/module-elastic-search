@@ -1,0 +1,82 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \KramKit\ElasticSearch\Block\Adminhtml\Studio $studio */
+$studio = $block->getParentBlock();
+$review = $studio->importReview();
+$importUrl = $studio->getUrl('kksearch/studio/import');
+?>
+<section id="kk-search-transfer" class="kk-studio-card" aria-labelledby="kk-transfer-title">
+    <h2 id="kk-transfer-title"><?= $escaper->escapeHtml(__('Import and export')) ?></h2>
+    <div class="kk-studio-transfer-item">
+        <h3><?= $escaper->escapeHtml(__('Export rules')) ?></h3>
+        <p class="kk-studio-help"><?= $escaper->escapeHtml(__('Download all rules matching the current filters.')) ?></p>
+        <a class="action-secondary"
+           href="<?= $escaper->escapeUrl($studio->getUrl('kksearch/studio/export', ['_query' => $studio->filters()])) ?>">
+            <?= $escaper->escapeHtml(__('Export CSV')) ?>
+        </a>
+    </div>
+
+    <div class="kk-studio-transfer-item">
+        <h3><?= $escaper->escapeHtml(__('Import rules')) ?></h3>
+        <p class="kk-studio-help" id="kk-studio-import-help">
+            <?= $escaper->escapeHtml(__('Use the export as a template. Upload up to 500 new rules in a UTF-8 CSV under 512 KB.')) ?>
+        </p>
+        <form method="post" enctype="multipart/form-data" action="<?= $escaper->escapeUrl($importUrl) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($studio->getFormKey()) ?>"/>
+            <input type="hidden" name="operation" value="review"/>
+            <div class="kk-studio-action-bar">
+                <input type="file" name="rules" required accept=".csv,text/csv"
+                       aria-label="<?= $escaper->escapeHtmlAttr(__('CSV file')) ?>"
+                       aria-describedby="kk-studio-import-help"/>
+                <button class="action-secondary" type="submit"><?= $escaper->escapeHtml(__('Review CSV')) ?></button>
+            </div>
+        </form>
+    </div>
+
+    <?php if ($review !== null): ?>
+        <?php $actions = $studio->actionLabels(); ?>
+        <div class="kk-studio-import-review">
+            <h3><?= $escaper->escapeHtml(__('Review %1 new rules', count($review['rows']))) ?></h3>
+            <p class="kk-studio-help">
+                <?= $escaper->escapeHtml(__('Enabled rules can take effect as soon as the import is confirmed.')) ?>
+            </p>
+            <div class="kk-studio-table-scroll" tabindex="0"
+                 aria-label="<?= $escaper->escapeHtmlAttr(__('CSV import preview')) ?>">
+                <table class="data-grid">
+                    <thead>
+                    <tr>
+                        <th scope="col"><?= $escaper->escapeHtml(__('Rule')) ?></th>
+                        <th scope="col"><?= $escaper->escapeHtml(__('Scope and status')) ?></th>
+                        <th scope="col"><?= $escaper->escapeHtml(__('Action')) ?></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($review['rows'] as $row): ?>
+                        <tr>
+                            <td><?= $escaper->escapeHtml($row['name']) ?></td>
+                            <td>
+                                <?= $escaper->escapeHtml($studio->scopeLabel((int) $row['store_id'])) ?>
+                                <div class="kk-studio-help">
+                                    <?= $escaper->escapeHtml((int) $row['is_active'] ? __('Enabled') : __('Disabled')) ?>
+                                </div>
+                            </td>
+                            <td><?= $escaper->escapeHtml($actions[$row['action']] ?? $row['action']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <form method="post" action="<?= $escaper->escapeUrl($importUrl) ?>" class="kk-studio-action-bar">
+                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($studio->getFormKey()) ?>"/>
+                <input type="hidden" name="token" value="<?= $escaper->escapeHtmlAttr($review['token']) ?>"/>
+                <button class="action-primary" type="submit" name="operation" value="confirm">
+                    <?= $escaper->escapeHtml(__('Import rules')) ?>
+                </button>
+                <button class="action-secondary" type="submit" name="operation" value="cancel">
+                    <?= $escaper->escapeHtml(__('Discard')) ?>
+                </button>
+            </form>
+        </div>
+    <?php endif; ?>
+</section>

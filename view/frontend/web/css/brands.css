@@ -1,0 +1,20 @@
+.kk-brands { margin: 2rem auto 4rem; max-width: 1200px; }
+.kk-brand-search { align-items: end; display: flex; flex-wrap: wrap; gap: .75rem; margin: 2rem 0; }
+.kk-brand-search label { flex-basis: 100%; }
+.kk-brand-search input { max-width: 28rem; }
+.kk-brand-alphabet { display: flex; flex-wrap: wrap; gap: .8rem; margin: 2rem 0; }
+.kk-brand-alphabet [aria-current] { font-weight: bold; text-decoration: underline; }
+.kk-brand-list, .kk-brand-products { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); list-style: none; margin: 0; padding: 0; }
+.kk-brand-list li, .kk-brand-products li { border: 1px solid #d3dedc; border-radius: .4rem; padding: 1rem; }
+.kk-brand-help { cursor: help; display: inline-block; margin-left: .4rem; position: relative; }
+.kk-brand-tooltip { background: #172f32; border-radius: .3rem; bottom: calc(100% + .4rem); color: #fff; display: none; left: 0; min-width: 12rem; padding: .6rem; position: absolute; z-index: 2; }
+.kk-brand-help:hover .kk-brand-tooltip, .kk-brand-help:focus .kk-brand-tooltip { display: block; }
+.kk-brand-list.kk-brand-featured { display: flex; overflow-x: auto; padding: .25rem .25rem .8rem; scroll-snap-type: x proximity; }
+.kk-brand-featured li { scroll-snap-align: start; flex: 0 0 min(78%, 16rem); background: #f0f8f6; }
+.kk-brand-mark { display: block; width: auto; max-width: 100%; max-height: 3.5rem; object-fit: contain; margin: .25rem 0 .75rem; }
+.kk-brand-products a { display: flex; flex-direction: column; gap: .75rem; margin-bottom: .5rem; }
+.kk-brand-products img { max-width: 100%; height: auto; }
+.kk-brand-products li { min-width: 0; }
+.kk-brand-intro { margin-block: 1.5rem; }
+.kk-brand-list a:focus-visible, .kk-brand-products a:focus-visible, .kk-brand-featured:focus-visible { outline: 2px solid #006d65; outline-offset: 2px; }
+.kk-brand-pagination { display: flex; gap: 1.5rem; margin: 2rem 0; }

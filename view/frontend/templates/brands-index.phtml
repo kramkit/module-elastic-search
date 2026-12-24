@@ -1,0 +1,61 @@
+<?php
+/** @var \KramKit\ElasticSearch\Block\Brands $block */
+$search = $block->getRequest()->getParam('q', '');
+$search = is_string($search) && mb_check_encoding($search, 'UTF-8') ? mb_substr(trim($search), 0, 128) : '';
+$letter = $block->getRequest()->getParam('letter', '');
+$letter = is_string($letter) && preg_match('/^(?:[A-Z]|#)$/D', $letter) ? $letter : '';
+$filtered = [];
+foreach ($block->all() as $brand) {
+    $initial = mb_strtoupper(mb_substr($brand['name'], 0, 1));
+    $initial = preg_match('/^[A-Z]$/D', $initial) ? $initial : '#';
+    if (($search === '' || mb_stripos($brand['name'], $search, 0, 'UTF-8') !== false)
+        && ($letter === '' || $initial === $letter)
+    ) {
+        $filtered[] = $brand;
+    }
+}
+?>
+<div class="kk-brands">
+    <?php if ($block->featured()): ?>
+        <section aria-labelledby="kk-featured-title">
+            <h2 id="kk-featured-title"><?= $block->escapeHtml(__('Featured brands')) ?></h2>
+            <ul class="kk-brand-list kk-brand-featured" tabindex="0" aria-labelledby="kk-featured-title">
+                <?php foreach ($block->featured() as $brand): ?>
+                    <li><a href="<?= $block->escapeUrl($brand['url']) ?>">
+                        <?php if ($brand['image'] !== ''): ?>
+                            <img class="kk-brand-mark" src="<?= $block->escapeUrl($brand['image']) ?>" loading="lazy" alt="">
+                        <?php endif; ?>
+                        <?= $block->escapeHtml($brand['name']) ?>
+                    </a></li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
+    <?php endif; ?>
+    <form method="get" action="<?= $block->escapeUrl($block->getUrl('kksearch/brands/index')) ?>" class="kk-brand-search">
+        <label for="kk-brand-query"><?= $block->escapeHtml(__('Search brands')) ?></label>
+        <input id="kk-brand-query" type="search" name="q" maxlength="128" value="<?= $block->escapeHtmlAttr($search) ?>">
+        <button type="submit"><?= $block->escapeHtml(__('Search')) ?></button>
+    </form>
+    <nav aria-label="<?= $block->escapeHtmlAttr(__('Filter brands alphabetically')) ?>" class="kk-brand-alphabet">
+        <a href="<?= $block->escapeUrl($block->getUrl('kksearch/brands/index', ['_query' => ['q' => $search]])) ?>"><?= $block->escapeHtml(__('All')) ?></a>
+        <?php foreach (array_merge(range('A', 'Z'), ['#']) as $initial): ?>
+            <a <?= $letter === $initial ? 'aria-current="page"' : '' ?> href="<?= $block->escapeUrl($block->getUrl('kksearch/brands/index', ['_query' => ['q' => $search, 'letter' => $initial]])) ?>"><?= $block->escapeHtml($initial) ?></a>
+        <?php endforeach; ?>
+    </nav>
+    <?php if (!$filtered): ?>
+        <p><?= $block->escapeHtml(__('No brands match your selection.')) ?></p>
+    <?php else: ?>
+        <ul class="kk-brand-list">
+            <?php foreach ($filtered as $brand): ?>
+                <li><a href="<?= $block->escapeUrl($brand['url']) ?>">
+                        <?php if ($brand['image'] !== ''): ?>
+                            <img class="kk-brand-mark" src="<?= $block->escapeUrl($brand['image']) ?>" loading="lazy" alt="">
+                        <?php endif; ?>
+                        <?= $block->escapeHtml($brand['name']) ?>
+                    </a>
+                    <span class="kk-brand-help" tabindex="0" aria-label="<?= $block->escapeHtmlAttr(__('About %1', $brand['name'])) ?>" aria-describedby="kk-brand-tip-<?= (int)$brand['id'] ?>">ⓘ<span class="kk-brand-tooltip" id="kk-brand-tip-<?= (int)$brand['id'] ?>" role="tooltip"><?= $block->escapeHtml($brand['description']) ?></span></span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</div>

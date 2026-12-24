@@ -1,0 +1,118 @@
+<?php
+/** @var \KramKit\ElasticSearch\Block\Adminhtml\Report $block */
+$rows = $block->rows();
+$totals = $block->totals();
+$prior = $block->priorPeriod();
+$opportunities = $block->opportunities();
+$change = static function (int $current, int $previous): string {
+    if ($previous === 0) {
+        return $current === 0 ? (string)__('No change') : (string)__('New activity');
+    }
+    return sprintf('%+.1f%%', 100 * ($current - $previous) / $previous);
+};
+$products = $block->products();
+$trend = $block->trend();
+$activity = $block->dailySessions();
+$suggest = $totals['suggest'] ?? ['searches' => 0, 'misses' => 0, 'clicks' => 0];
+$results = $totals['results'] ?? ['searches' => 0, 'misses' => 0, 'clicks' => 0];
+$params = ['store' => $block->storeId(), 'from' => $block->date('from'), 'to' => $block->date('to')];
+?>
+<div class="kk-report">
+    <header class="kk-report-header">
+        <h1><?= $block->escapeHtml(__('Search analytics')) ?></h1>
+        <p><?= $block->escapeHtml(__('Understand search demand and improve the results shoppers see. Comparisons use the preceding period of equal length.')) ?></p>
+        <a class="action-secondary" href="<?= $block->escapeUrl($block->getUrl('kksearch/studio/index')) ?>"><?= $block->escapeHtml(__('Manage search')) ?></a>
+        <a class="action-secondary" href="<?= $block->escapeUrl($block->getUrl('kksearch/report/export', $params)) ?>"><?= $block->escapeHtml(__('Export daily CSV')) ?></a>
+    </header>
+    <form method="get" class="kk-filters" action="<?= $block->escapeUrl($block->getUrl('kksearch/report/index')) ?>">
+        <label><span><?= $block->escapeHtml(__('Store')) ?></span><select name="store">
+            <option value="0"><?= $block->escapeHtml(__('All stores')) ?></option>
+            <?php foreach ($block->stores() as $store): ?>
+                <option value="<?= (int)$store->getId() ?>" <?= $block->storeId() === (int)$store->getId() ? 'selected' : '' ?>><?= $block->escapeHtml($store->getName()) ?></option>
+            <?php endforeach; ?>
+        </select></label>
+        <label><span><?= $block->escapeHtml(__('From (UTC)')) ?></span><input type="date" name="from" value="<?= $block->escapeHtmlAttr($block->date('from')) ?>"></label>
+        <label><span><?= $block->escapeHtml(__('To (UTC)')) ?></span><input type="date" name="to" value="<?= $block->escapeHtmlAttr($block->date('to')) ?>"></label>
+        <button class="action-primary"><?= $block->escapeHtml(__('Apply')) ?></button>
+    </form>
+    <?php if (!$rows): ?>
+        <section class="kk-panel kk-empty">
+            <h2><?= $block->escapeHtml(__('No search data for this period')) ?></h2>
+            <p><?= $block->escapeHtml(__('Check the selected store and dates, and make sure analytics is enabled. Data appears after eligible searches are recorded.')) ?></p>
+            <a href="<?= $block->escapeUrl($block->getUrl('adminhtml/system_config/edit', ['section' => 'kramkit_search'])) ?>"><?= $block->escapeHtml(__('Review settings')) ?></a>
+        </section>
+    <?php else: ?>
+        <div class="kk-cards">
+            <div><span><?= $block->escapeHtml(__('Submitted searches')) ?></span><strong><?= (int)$results['searches'] ?></strong><small><?= $block->escapeHtml(__('%1 vs previous period', $change((int)$results['searches'], (int)($prior['results']['searches'] ?? 0)))) ?></small></div>
+            <div><span><?= $block->escapeHtml(__('Submitted searches with zero results')) ?></span><strong><?= (int)$results['misses'] ?></strong><small><?= $block->escapeHtml(__('%1 vs previous period', $change((int)$results['misses'], (int)($prior['results']['misses'] ?? 0)))) ?></small></div>
+            <div><span><?= $block->escapeHtml(__('Autocomplete interactions')) ?></span><strong><?= (int)$suggest['searches'] ?></strong><small><?= $block->escapeHtml(__('%1 vs previous period', $change((int)$suggest['searches'], (int)($prior['suggest']['searches'] ?? 0)))) ?></small></div>
+            <div><span><?= $block->escapeHtml(__('Autocomplete clicks / interactions')) ?></span><strong><?= (int)$suggest['clicks'] ?> / <?= (int)$suggest['searches'] ?></strong><small><?= $block->escapeHtml(__('%1 clicks vs previous period', $change((int)$suggest['clicks'], (int)($prior['suggest']['clicks'] ?? 0)))) ?></small></div>
+            <div><span><?= $block->escapeHtml(__('Autocomplete click-through rate')) ?></span><strong><?= $suggest['searches'] ? round(100 * $suggest['clicks'] / $suggest['searches'], 1) : 0 ?>%</strong></div>
+        </div>
+        <section class="kk-panel">
+            <h2><?= $block->escapeHtml(__('Daily trend')) ?></h2>
+            <p><?= $block->escapeHtml(__('Last seven days within the selected period, in UTC.')) ?></p>
+            <table class="data-grid"><thead><tr><th scope="col"><?= $block->escapeHtml(__('Date')) ?></th><th scope="col"><?= $block->escapeHtml(__('Submitted searches')) ?></th><th scope="col"><?= $block->escapeHtml(__('Autocomplete interactions')) ?></th><th scope="col"><?= $block->escapeHtml(__('Autocomplete clicks')) ?></th></tr></thead><tbody>
+            <?php foreach ($trend as $day => $values): ?>
+                <tr><th scope="row"><?= $block->escapeHtml($day) ?></th><td><?= (int)($values['results']['searches'] ?? 0) ?></td><td><?= (int)($values['suggest']['searches'] ?? 0) ?></td><td><?= (int)($values['suggest']['clicks'] ?? 0) ?></td></tr>
+            <?php endforeach; ?>
+            </tbody></table>
+        </section>
+        <?php if ($activity): ?>
+        <section class="kk-panel">
+            <h2><?= $block->escapeHtml(__('Recent search activity')) ?></h2>
+            <p><?= $block->escapeHtml(__('Daily totals for consenting browsers over the last seven days of the selected period, in UTC. With All stores selected, a browser counts once per store each day.')) ?></p>
+            <table class="data-grid">
+                <thead><tr>
+                    <th scope="col"><?= $block->escapeHtml(__('Date')) ?></th>
+                    <th scope="col"><?= $block->escapeHtml(__('Distinct sessions')) ?></th>
+                    <th scope="col"><?= $block->escapeHtml(__('Search interactions')) ?></th>
+                    <th scope="col"><?= $block->escapeHtml(__('Zero-result interactions')) ?></th>
+                </tr></thead>
+                <tbody>
+                <?php foreach ($activity as $day): ?>
+                    <tr>
+                        <th scope="row"><?= $block->escapeHtml($day['day']) ?></th>
+                        <td><?= (int)$day['sessions'] ?></td>
+                        <td><?= (int)$day['searches'] ?></td>
+                        <td><?= (int)$day['misses'] ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </section>
+        <?php endif; ?>
+        <?php if ($opportunities): ?>
+        <section class="kk-panel">
+            <h2><?= $block->escapeHtml(__('Most frequent zero-result opportunities')) ?></h2>
+            <p><?= $block->escapeHtml(__('Review these phrases in search management. Counts include partial matches on other searches for the same phrase.')) ?></p>
+            <table class="data-grid"><thead><tr><th scope="col"><?= $block->escapeHtml(__('Phrase')) ?></th><th scope="col"><?= $block->escapeHtml(__('Source')) ?></th><th scope="col"><?= $block->escapeHtml(__('Zero results')) ?></th><th scope="col"><?= $block->escapeHtml(__('Total')) ?></th></tr></thead><tbody>
+            <?php foreach ($opportunities as $opportunity): ?>
+                <tr><td><a href="<?= $block->escapeUrl($block->getUrl('kksearch/studio/index', ['new_phrase' => $opportunity['phrase']])) ?>"><?= $block->escapeHtml($opportunity['phrase']) ?></a></td><td><?= $block->escapeHtml($opportunity['source'] === 'suggest' ? __('Autocomplete') : __('Submitted search')) ?></td><td><?= (int)$opportunity['misses'] ?></td><td><?= (int)$opportunity['searches'] ?></td></tr>
+            <?php endforeach; ?>
+            </tbody></table>
+        </section>
+        <?php endif; ?>
+        <section class="kk-panel">
+            <h2><?= $block->escapeHtml(__('Search phrases')) ?></h2>
+            <p><?= $block->escapeHtml(__('Top 100 phrases by volume. Select a phrase with zero results to manage it. Autocomplete CTR is clicks divided by interactions.')) ?></p>
+            <table class="data-grid"><thead><tr><?php foreach (['Search phrase', 'Source', 'Volume', 'Zero results', 'Clicks', 'Autocomplete CTR'] as $label): ?><th scope="col"><?= $block->escapeHtml(__($label)) ?></th><?php endforeach; ?></tr></thead><tbody>
+            <?php foreach ($rows as $row): ?>
+                <tr><td><?php if ((int)$row['misses'] > 0): ?><a href="<?= $block->escapeUrl($block->getUrl('kksearch/studio/index', ['new_phrase' => $row['phrase']])) ?>"><?= $block->escapeHtml($row['phrase']) ?></a><?php else: ?><?= $block->escapeHtml($row['phrase']) ?><?php endif; ?></td>
+                    <td><?= $block->escapeHtml($row['source'] === 'suggest' ? __('Autocomplete') : __('Submitted search')) ?></td>
+                    <td><?= (int)$row['searches'] ?></td><td><?= (int)$row['misses'] ?></td><td><?= (int)$row['clicks'] ?></td>
+                    <td><?= $row['source'] === 'suggest' && $row['searches'] ? $block->escapeHtml((string)round(100 * $row['clicks'] / $row['searches'], 1)) . '%' : '—' ?></td></tr>
+            <?php endforeach; ?>
+            </tbody></table>
+        </section>
+        <section class="kk-panel">
+            <h2><?= $block->escapeHtml(__('Clicked products')) ?></h2>
+            <?php if (!$products): ?><p><?= $block->escapeHtml(__('No product clicks in this period.')) ?></p><?php else: ?>
+            <table class="data-grid"><thead><tr><th scope="col"><?= $block->escapeHtml(__('SKU')) ?></th><th scope="col"><?= $block->escapeHtml(__('Clicks')) ?></th></tr></thead><tbody>
+            <?php foreach ($products as $product): ?>
+                <tr><td><?php if ($product['sku'] !== null): ?><a href="<?= $block->escapeUrl($block->getUrl('catalog/product/edit', ['id' => $product['product_id']])) ?>"><?= $block->escapeHtml($product['sku']) ?></a><?php else: ?><?= $block->escapeHtml(__('Deleted product #%1', $product['product_id'])) ?><?php endif; ?></td><td><?= (int)$product['clicks'] ?></td></tr>
+            <?php endforeach; ?>
+            </tbody></table><?php endif; ?>
+        </section>
+    <?php endif; ?>
+</div>

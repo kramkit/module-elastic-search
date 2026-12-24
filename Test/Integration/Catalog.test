@@ -1,0 +1,46 @@
+<?php
+declare(strict_types=1);
+
+use KramKit\ElasticSearch\Model\RuleValidator;
+use KramKit\ElasticSearch\Model\SearchService;
+use Magento\Framework\App\Bootstrap;
+use Magento\Framework\App\State;
+use Magento\Framework\ObjectManager\ConfigLoaderInterface;
+use Magento\Store\Model\StoreManagerInterface;
+
+if (PHP_SAPI !== 'cli' || $argc !== 4 || !is_file('app/bootstrap.php')) {
+    throw new InvalidArgumentException('Run from the Magento root with a store code, search phrase and visible SKU.');
+}
+require 'app/bootstrap.php';
+$om = Bootstrap::create(BP, $_SERVER)->getObjectManager();
+$om->get(State::class)->setAreaCode('frontend');
+$om->configure($om->get(ConfigLoaderInterface::class)->load('frontend'));
+$stores = $om->get(StoreManagerInterface::class);
+$store = $stores->getStore($argv[1]);
+$stores->setCurrentStore($store->getId());
+$storeId = (int)$store->getId();
+$search = $om->get(SearchService::class);
+$phrase = $argv[2];
+$sku = $argv[3];
+$before = $search->preview($phrase, $storeId);
+if (!in_array($sku, array_column($before['products'], 'sku'), true)) {
+    throw new RuntimeException('Choose an enabled product in the first twelve results.');
+}
+$rule = $om->get(RuleValidator::class)->validate([
+    'name' => 'Draft ranking check', 'store_id' => $storeId, 'is_active' => 1,
+    'match_type' => 'exact', 'priority' => 1000000, 'phrase' => $phrase,
+    'action' => 'exclude', 'value' => $sku, 'weight' => 10
+]);
+$comparison = $search->compare($phrase, $storeId, $rule, 0);
+$proposed = $comparison['proposed'];
+if ($proposed['total'] !== $before['total'] - 1 || in_array($sku, array_column($proposed['products'], 'sku'), true)) {
+    throw new RuntimeException('The proposed exclusion did not remove exactly one visible product.');
+}
+if ($search->preview($phrase, $storeId) !== $before) {
+    throw new RuntimeException('The draft affected subsequent live results.');
+}
+$panel = $search->suggestions($phrase);
+if ($panel['total'] !== $before['total'] || $panel['token'] !== '') {
+    throw new RuntimeException('Verify the instant search setting and query length, then check the result count.');
+}
+echo "Live ranking, draft isolation and instant result count passed.\n";

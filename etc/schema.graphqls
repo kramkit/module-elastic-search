@@ -1,0 +1,44 @@
+type Query {
+    kramkitSearch(query: String!): KramKitSearchResponse! @resolver(class: "KramKit\\ElasticSearch\\Model\\Resolver\\Suggest") @cache(cacheable: false) @doc(description: "Store-scoped instant results without analytics side effects.")
+}
+
+type KramKitSearchResponse {
+    query: String!
+    total: Int!
+    products: [KramKitSearchProduct!]!
+    sections: [KramKitSearchSection!]!
+    categories: [KramKitSearchLink!]!
+    pages: [KramKitSearchLink!]!
+    suggestions: [KramKitSearchLink!]!
+    correction: String!
+    banner: String!
+    redirect: String!
+    results_url: String!
+}
+
+type KramKitSearchProduct {
+    id: Int!
+    name: String!
+    sku: String!
+    url: String!
+    image: String!
+    price: String!
+    salable: Boolean!
+    description: String!
+    rating: Int!
+    rating_source: String
+}
+
+type KramKitSearchSection {
+    key: String!
+    title: String!
+    links: [KramKitSearchLink!]!
+    products: [KramKitSearchProduct!]!
+}
+
+type KramKitSearchLink {
+    name: String!
+    image: String
+    description: String
+    url: String!
+}

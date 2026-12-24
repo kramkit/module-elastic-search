@@ -1,0 +1,618 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="kramkit_search" translate="label" sortOrder="980" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>KramKit Search Studio</label>
+            <tab>catalog</tab>
+            <resource>KramKit_ElasticSearch::settings</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Search Studio</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Enable Search Studio</label>
+                    <comment>Controls storefront enhancements and ranking. Install the module and reindex Catalog Search before turning it on.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="mode" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Word Matching</label>
+                    <comment>Double quotes always request an ordered phrase.</comment>
+                    <source_model>KramKit\ElasticSearch\Model\Source\MatchMode</source_model>
+                </field>
+                <field id="budget" translate="label comment" type="select" sortOrder="25" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Understand English Price Phrases</label>
+                    <comment>Try shoes under 50, shoes at least 30 or shoes between 30 and 70. Uses the active currency and the catalog price index. Keep disabled for catalogs with restricted prices.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="fuzzy" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Tolerate Spelling Errors</label>
+                    <comment>Allow a limited number of character edits in longer words.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="prefix" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Complete Partial Words</label>
+                    <comment>Find product names and SKUs from their first letters.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="sku_contains" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Match Inside Compact SKUs</label>
+                    <comment>Allow an internal code fragment of at least four characters. Requires expensive queries on the search cluster.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="attributes" translate="label comment" type="textarea" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Field Weights</label>
+                    <frontend_model>KramKit\ElasticSearch\Block\Adminhtml\FieldWeights</frontend_model>
+                    <comment>Choose a searchable attribute or edit the list directly. Use one field:weight:mode per line, up to 16 fields. Exact matching requires a keyword subfield. Save Config applies the changes.</comment>
+                </field>
+                <field id="stock" translate="label comment" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Prefer In-Stock Products</label>
+                    <comment>Reduce the relevance of unavailable products. Inventory visibility still follows the store settings.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="bestsellers" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Bestseller Boost</label>
+                    <comment>Set 0 to 10. Uses the last 30 days of ordered quantities captured at catalog search indexing.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-10</validate>
+                </field>
+                <field id="fresh" translate="label comment" type="text" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>New Product Boost</label>
+                    <comment>Set 0 to 10 to promote products created in the past 30 days.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-10</validate>
+                </field>
+                <field id="semantic" translate="label comment" type="select" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Blend Offline Similarity Matches</label>
+                    <comment>Use a store-specific vector feed imported with the kramkit:search:vectors command. No external API is called.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="semantic_weight" translate="label comment" type="text" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Similarity Weight</label>
+                    <comment>Set 1 to 50. Lower values favor direct text matches.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-50</validate>
+                </field>
+                <field id="stop_words" translate="label comment" type="textarea" sortOrder="120" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Ignored Words</label>
+                    <comment>Separate words with commas. A query consisting entirely of ignored words is kept intact.</comment>
+                </field>
+                <field id="fuzzy_min" translate="label comment" type="text" sortOrder="200" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Minimum Length for Spelling Correction</label>
+                    <comment>Words below this length stay literal.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-3-12</validate>
+                </field>
+                <field id="partial_min" translate="label comment" type="text" sortOrder="210" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Minimum Length for Completion</label>
+                    <comment>Contains and ends-with matching require at least four characters.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-12</validate>
+                </field>
+                <field id="partial_type" translate="label comment" type="select" sortOrder="220" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Partial Word Position</label>
+                    <comment>Ends-with and contains modes use expensive wildcard queries on individual terms. Measure cluster load before enabling.</comment>
+                    <source_model>KramKit\ElasticSearch\Model\Source\Partial</source_model>
+                </field>
+                <field id="child_sku" translate="label comment" type="select" sortOrder="230" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Find Parents by Child SKU</label>
+                    <comment>Match enabled variant codes and show their searchable parent. Reindex after changes.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="identifiers" translate="label comment" type="text" sortOrder="240" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Product Identifiers</label>
+                    <comment>Comma-separated public product attribute codes for exact and compact lookup. Reindex after changes.</comment>
+                </field>
+                <field id="category_weight" translate="label comment" type="text" sortOrder="250" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Category Name Weight</label>
+                    <comment>Use 0 to disable or 1 to 50. Reindex catalog search after changing categories or these settings.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-50</validate>
+                </field>
+                <field id="deepest" translate="label comment" type="select" sortOrder="260" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Prefer Deepest Categories</label>
+                    <comment>Keep the deepest matching category in each eligible branch.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="ignore_anchor" translate="label comment" type="select" sortOrder="270" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Skip Anchor Category Names</label>
+                    <comment>Applies when building category text in the product index.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="mappings" translate="label comment" type="textarea" sortOrder="280" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Character Replacements</label>
+                    <comment>One source =&gt; replacement per line. Longer matches take priority. Reindex after editing.</comment>
+                </field>
+                <field id="dictionary" translate="label comment" type="textarea" sortOrder="289" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Product Dictionary</label>
+                    <comment>Enter a term or an alias group per line, such as hiking boot =&gt; trekking boot | trail boot. Rebuild the catalog search index after changes.</comment>
+                </field>
+                <field id="analyzer" translate="label comment" type="select" sortOrder="290" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Additional Product Name Analyzer</label>
+                    <comment>Reindex after changes. Specialized tokenizers require the corresponding plugin on every search node. The built-in CJK option needs no extra plugin.</comment>
+                    <source_model>KramKit\ElasticSearch\Model\Source\Analyzer</source_model>
+                </field>
+                <field id="language_stops" translate="label comment" type="select" sortOrder="300" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Use Language Stop Words</label>
+                    <comment>Applies to the additional language analyzer. Reindex after changes.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="case_synonym" translate="label comment" type="select" sortOrder="310" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Case-Sensitive Synonym Rules</label>
+                    <comment>Compare the spelling of the source phrase before expanding. Product matching follows the selected analyzer.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="case_stop" translate="label comment" type="select" sortOrder="320" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Case-Sensitive Ignored Words</label>
+                    <comment>Preserve input casing when matching ignored words.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="stock_last" translate="label comment" type="select" sortOrder="330" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Place Unavailable Products Last</label>
+                    <comment>Use inventory status before relevance. Explicit shopper sorting takes precedence.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="sort_options" translate="label comment" type="select" sortOrder="420" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Extra Result Sorting</label>
+                    <comment>Offer newest and bestsellers in the results toolbar. Reindex after enabling.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="local" translate="label comment" type="select" sortOrder="430" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Use Local Catalog Similarity</label>
+                    <comment>Build a store model with the learn command. Blends matching catalog terms and local word associations for previously unseen phrases.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="local_min" translate="label comment" type="text" sortOrder="440" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Local Similarity Threshold</label>
+                    <comment>Use a percentage from 1 to 100. Higher values allow fewer matches.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-100</validate>
+                </field>
+                <field id="local_limit" translate="label comment" type="text" sortOrder="450" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Local Candidate Limit</label>
+                    <comment>The combined shortlist is capped at 32 products.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-32</validate>
+                </field>
+            </group>
+            <group id="autocomplete" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Instant Search</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Enable Instant Search</label>
+                    <comment>Use the Search Studio panel on supported headers.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="min_chars" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Minimum Characters</label>
+                    <comment>Enter 1 to 10. Align this with the minimum length in Catalog Search.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-10</validate>
+                </field>
+                <field id="delay" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Typing Delay in Milliseconds</label>
+                    <comment>Enter 80 to 1000.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-80-1000</validate>
+                </field>
+                <field id="products" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Product Suggestions</label>
+                    <comment>Enter 1 to 16.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-16</validate>
+                </field>
+                <field id="recent" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Remember Recent Searches on This Device</label>
+                    <comment>Uses browser storage. Check your store privacy preferences before enabling.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="cart" translate="label comment" type="select" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Quick Add to Cart</label>
+                    <comment>Available for salable simple products without required options.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="shortcut" translate="label comment" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Enable Keyboard Shortcut</label>
+                    <comment>Give shoppers a quick way to focus the search field.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="placeholder" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Search Field Hint</label>
+                    <comment>Leave blank for the translated default.</comment>
+                </field>
+                <field id="price" translate="label comment" type="select" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Product Prices</label>
+                    <comment>Turn off for quote-only or private catalogs.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="feed_reviews" translate="label comment" type="select" sortOrder="105" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Use Imported Product Ratings</label>
+                    <comment>Override native ratings where the imported SKU has a review summary. Product ratings must be enabled.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="reviews" translate="label comment" type="select" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Product Ratings</label>
+                    <comment>Read approved review summaries for the current store view.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="description" translate="label comment" type="select" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Short Descriptions</label>
+                    <comment>Show an excerpt without markup or template directives.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="maximum" translate="label comment" type="text" sortOrder="200" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Maximum Query Length</label>
+                    <comment>Set a limit from 10 to 128 characters. Keep the native catalog search maximum in sync.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-10-128</validate>
+                </field>
+                <field id="layout" translate="label comment" type="select" sortOrder="210" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Panel Layout</label>
+                    <comment>Choose a layout for the suggestion panel.</comment>
+                    <source_model>KramKit\ElasticSearch\Model\Source\Panel</source_model>
+                </field>
+                <field id="accent" translate="label comment" type="text" sortOrder="220" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Accent Color</label>
+                    <comment>Use a six-digit hex color such as #146153. Check foreground contrast.</comment>
+                </field>
+                <field id="show_sku" translate="label" type="select" sortOrder="230" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Product Codes</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="show_stock" translate="label" type="select" sortOrder="240" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Stock Status</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="show_count" translate="label" type="select" sortOrder="250" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Match Count</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="button" translate="label" type="select" sortOrder="260" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Submit Button</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="mouse" translate="label" type="select" sortOrder="270" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Select Suggestions on Hover</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="autofocus" translate="label comment" type="select" sortOrder="280" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Focus Search on Desktop</label>
+                    <comment>Enable only on pages where search should take initial focus.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="first_click" translate="label comment" type="select" sortOrder="290" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Recommendations on Focus</label>
+                    <comment>Allow selected sections to appear before the shopper types.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="viewed" translate="label comment" type="select" sortOrder="300" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Offer Recently Viewed Products</label>
+                    <comment>Requires shopper consent in this browser. Only currently searchable products are returned.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="order" translate="label comment" type="textarea" sortOrder="310" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Section Order</label>
+                    <comment>Comma-separated keys. Unlisted eligible sections follow the configured ones.</comment>
+                </field>
+                <field id="titles" translate="label comment" type="textarea" sortOrder="320" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Section Titles</label>
+                    <comment>One line per section, for example categories=Explore collections or products=Catalog matches.</comment>
+                </field>
+                <field id="rules" translate="label comment" type="select" sortOrder="330" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Use Promotions in Suggestions</label>
+                    <comment>When disabled, pins and ranking adjustments apply only on the results page. Exclusions remain active.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="panel_width" translate="label comment" type="select" sortOrder="420" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Panel Width</label>
+                    <comment>Choose a desktop width preset. Smaller screens adapt to the viewport.</comment>
+                    <source_model>KramKit\ElasticSearch\Model\Source\Width</source_model>
+                </field>
+                <field id="input_width" translate="label comment" type="select" sortOrder="430" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Search Field Width</label>
+                    <comment>Choose a desktop input width preset.</comment>
+                    <source_model>KramKit\ElasticSearch\Model\Source\Width</source_model>
+                </field>
+                <field id="account_history" translate="label comment" type="select" sortOrder="440" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Offer Account History</label>
+                    <comment>Optional store-specific history of products for signed-in shoppers who opt in. Clear or disable history in the search panel.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="history_days" translate="label comment" type="text" sortOrder="450" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Days to Keep Account Entries</label>
+                    <comment>Expire product references after 1 to 365 days.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-365</validate>
+                </field>
+                <field id="multiple_wishlists" translate="label comment" type="select" sortOrder="465" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Offer a Wishlist Selector</label>
+                    <comment>Requires multiple wishlists in Adobe Commerce. Shoppers with a single list use the default action.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="wishlist" translate="label comment" type="select" sortOrder="460" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Offer Wishlist Actions</label>
+                    <comment>Requires Magento Wishlist and an eligible product.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="content" translate="label" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Content and Recovery</label>
+                <field id="categories" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Category Matches</label>
+                    <comment>Enter 0 to 8. Only active menu categories below the store root are eligible.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-8</validate>
+                </field>
+                <field id="pages" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>CMS Page Matches</label>
+                    <comment>Enter 0 to 8. Choose the pages below before enabling content search.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-8</validate>
+                </field>
+                <field id="identifiers" translate="label comment" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Public CMS Page Identifiers</label>
+                    <comment>Comma-separated public identifiers such as about-us, delivery, returns. Empty disables page search.</comment>
+                </field>
+                <field id="body" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Search CMS Body Text</label>
+                    <comment>Also match text stored in the content of selected public pages.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="suggestions" translate="label comment" type="textarea" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Suggested Searches</label>
+                    <comment>Comma-separated terms to show before typing and when no products match. Search Studio suggestion rules take priority.</comment>
+                </field>
+                <field id="results" translate="label comment" type="select" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Related Content on Search Results</label>
+                    <comment>Show matching categories, pages, corrections and campaign messages above the result list.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="fallback" translate="label comment" type="textarea" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Recovery Product SKUs</label>
+                    <comment>Comma-separated SKUs to offer separately on empty results. Store and search visibility still apply.</comment>
+                </field>
+                <field id="exclude_categories" translate="label comment" type="text" sortOrder="200" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Omit Categories</label>
+                    <comment>Comma-separated category IDs to skip in suggestions and the category name index.</comment>
+                </field>
+                <field id="category_path" translate="label" type="select" sortOrder="210" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Display Full Category Paths</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="exclude_pages" translate="label comment" type="text" sortOrder="220" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Omit CMS Pages</label>
+                    <comment>Comma-separated page identifiers. Exclusions override the public page list.</comment>
+                </field>
+                <field id="description_length" translate="label comment" type="text" sortOrder="230" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Description Length</label>
+                    <comment>Limit text in the suggestion panel to this number of characters.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-20-300</validate>
+                </field>
+                <field id="brand_attribute" translate="label comment" type="text" sortOrder="240" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Brand Attribute</label>
+                    <comment>Select the code of a public product dropdown attribute.</comment>
+                </field>
+                <field id="brands" translate="label comment" type="text" sortOrder="250" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Brand Matches</label>
+                    <comment>Use 1 to 8 to enable the brand directory and suggestions or 0 to disable.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-8</validate>
+                </field>
+                <field id="brand_profiles" translate="label comment" type="textarea" sortOrder="255" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Brand Logos and Descriptions</label>
+                    <comment>One option ID | media path | description per line. Use a relative image path such as brands/summit.webp or leave it empty.</comment>
+                </field>
+                <field id="featured_brands" translate="label comment" type="text" sortOrder="260" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Featured Brand IDs</label>
+                    <comment>Comma-separated option IDs for the brand directory.</comment>
+                </field>
+                <field id="stores" translate="label comment" type="text" sortOrder="270" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Other Public Store Views</label>
+                    <comment>Comma-separated store codes, up to three. Enable only for public catalogs without customer or website restrictions.</comment>
+                </field>
+                <field id="store_limit" translate="label comment" type="text" sortOrder="280" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Products per Other Store</label>
+                    <comment>Show matching names with direct links in each selected store.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-4</validate>
+                </field>
+                <field id="featured" translate="label comment" type="text" sortOrder="290" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Featured Product SKUs</label>
+                    <comment>Comma-separated list for first-click suggestions.</comment>
+                </field>
+                <field id="bestsellers" translate="label comment" type="text" sortOrder="300" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Bestseller Suggestions</label>
+                    <comment>Show up to eight products from the last 30 days of store bestseller aggregates. Zero disables the section.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-8</validate>
+                </field>
+                <field id="popular" translate="label comment" type="text" sortOrder="310" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Popular and Related Terms</label>
+                    <comment>Maximum suggested terms ranked by successful submissions. Requires analytics consent and approved terms below.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-8</validate>
+                </field>
+                <field id="approved" translate="label comment" type="textarea" sortOrder="320" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Approved Terms</label>
+                    <comment>Comma-separated public phrases allowed in popular and related search lists. Raw customer terms are never published.</comment>
+                </field>
+                <field id="popular_min" translate="label comment" type="text" sortOrder="330" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Minimum Successful Searches</label>
+                    <comment>Minimum successful submissions per approved term in the past 30 days.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-3-10000</validate>
+                </field>
+                <field id="feed_schedule" translate="label comment" type="select" sortOrder="338" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Refresh Public Feed</label>
+                    <comment>Place a reviewed store-ID file in var/kramkit_search_inbox, for example store-1.json. Each successful import replaces the full store feed.</comment>
+                    <source_model>KramKit\ElasticSearch\Model\Source\FeedSchedule</source_model>
+                </field>
+                <field id="feed" translate="label comment" type="select" sortOrder="339" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Include Imported Public Links</label>
+                    <comment>Use reviewed articles, FAQs, locations, brands and landing pages from the store feed.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="directory" translate="label comment" type="textarea" sortOrder="340" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Additional Public Content</label>
+                    <comment>One entry per line. Format is section | title | local path | keywords | description. Use blog, faq, landing or locations. Only public store destinations belong here.</comment>
+                </field>
+                <field id="native_blog" translate="label comment" type="select" sortOrder="342" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Search KramKit Blog</label>
+                    <comment>Include published, indexable articles available to all groups in this store. Requires KramKit Blog.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="native_faq" translate="label comment" type="text" sortOrder="344" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>KramKit SEO Suite FAQ Pages</label>
+                    <comment>Enter up to four comma-separated public CMS identifiers to search their published questions and answers. Leave empty to disable.</comment>
+                </field>
+                <field id="directory_limit" translate="label comment" type="text" sortOrder="350" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Links per Additional Section</label>
+                    <comment>Use 0 to hide these entries.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-8</validate>
+                </field>
+                <field id="within" translate="label comment" type="select" sortOrder="360" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Search Within Results</label>
+                    <comment>Restrict the original query without losing its selected filters.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="tabs" translate="label comment" type="select" sortOrder="370" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Group Content on Results Pages</label>
+                    <comment>Show matching content in sections alongside product results.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="empty_block" translate="label comment" type="text" sortOrder="380" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>CMS Block for Empty Results</label>
+                    <comment>Optional identifier of an active public block for this store.</comment>
+                </field>
+                <field id="single" translate="label comment" type="select" sortOrder="390" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Open a Single Match</label>
+                    <comment>Redirect an unfiltered first-page search to its only product.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="notfound" translate="label comment" type="select" sortOrder="400" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Recover Missing Product URLs</label>
+                    <comment>Try a search for the readable filename of a missing storefront HTML page.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="route" translate="label comment" type="text" sortOrder="410" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Short Search URL</label>
+                    <comment>Choose one unused lowercase path segment, such as discover. Leave empty for native URLs.</comment>
+                </field>
+            </group>
+            <group id="analytics" translate="label" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Search Insights</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Collect Daily Search Counts</label>
+                    <comment>Opt in to aggregate suggestions, submitted searches, empty results and clicks. Queries can contain personal information. Review your privacy notice.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="retention" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Days to Keep Search Data</label>
+                    <comment>Enter 1 to 365. The daily cleanup job runs through Magento cron.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-365</validate>
+                </field>
+                <field id="sessions" translate="label comment" type="select" sortOrder="180" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Count Daily Search Sessions</label>
+                    <comment>Requires analytics, the existing form key and explicit consent from your consent manager via the kk_search_analytics cookie. Daily session totals do not identify individual shoppers.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="requests" translate="label comment" type="text" sortOrder="200" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Requests per Client Window</label>
+                    <comment>Zero disables limiting. Counts submitted searches and suggestions using an anonymous temporary cache key. Review reverse proxy settings before enabling.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-10000</validate>
+                </field>
+                <field id="window" translate="label comment" type="text" sortOrder="210" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Window Duration in Seconds</label>
+                    <comment>Fixed interval for the request limit.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-5-3600</validate>
+                </field>
+            </group>
+            <group id="cloud" translate="label" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Cloud AI</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Enable Cloud AI</label>
+                    <comment>Enables provider calls and optional catalog updates. Review provider fees and data processing before enabling.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="provider" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Provider</label>
+                    <comment>Republish the cloud catalog after a provider or embedding model change.</comment>
+                    <source_model>KramKit\ElasticSearch\Model\Source\CloudProvider</source_model>
+                </field>
+                <field id="openai_key" translate="label comment" type="obscure" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>OpenAI API Key</label>
+                    <comment>Encrypted in store configuration. Falls back to OPENAI_API_KEY on the server.</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+                <field id="gemini_key" translate="label comment" type="obscure" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Gemini API Key</label>
+                    <comment>Encrypted in store configuration. Falls back to GEMINI_API_KEY on the server.</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+                <field id="large" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Use Large OpenAI Embeddings</label>
+                    <comment>Choose text-embedding-3-large. The default model is text-embedding-3-small. Gemini uses gemini-embedding-2.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="openai_chat" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>OpenAI Synonym Model</label>
+                    <comment>Choose a model supporting structured JSON in Chat Completions.</comment>
+                </field>
+                <field id="gemini_chat" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Gemini Synonym Model</label>
+                    <comment>Choose a model supporting structured JSON in generateContent.</comment>
+                </field>
+                <field id="alternatives" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Synonyms per Draft</label>
+                    <comment>Generate up to eight suggestions for merchant review.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-8</validate>
+                </field>
+                <field id="description" translate="label comment" type="select" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Include Short Descriptions</label>
+                    <comment>By default only product names are sent. Check that the selected product text is public.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="scheduled" translate="label comment" type="select" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Refresh Changed Products Daily</label>
+                    <comment>Send new and changed catalog entries at the scheduled daily refresh. Each input counts toward the daily limit.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="blend" translate="label comment" type="select" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Blend Cloud Matches into Results</label>
+                    <comment>Publish vectors for this store with kramkit:search:cloud before enabling.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="query_mode" translate="label comment" type="select" sortOrder="120" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Search Phrase Processing</label>
+                    <comment>Cached mode never sends shopper input. Live generation sends eligible phrases to the provider and can incur charges. Review consent before enabling.</comment>
+                    <source_model>KramKit\ElasticSearch\Model\Source\QueryMode</source_model>
+                </field>
+                <field id="approved" translate="label comment" type="textarea" sortOrder="130" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Approved Phrases</label>
+                    <comment>Comma-separated public terms eligible for approved query generation or the synonym draft queue.</comment>
+                </field>
+                <field id="threshold" translate="label comment" type="text" sortOrder="140" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Minimum Cosine Similarity (%)</label>
+                    <comment>Only candidates at or above this score can enter the search.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-100</validate>
+                </field>
+                <field id="limit" translate="label comment" type="text" sortOrder="150" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Maximum AI Candidates</label>
+                    <comment>Use 1 to 32. The total is shared with the offline and local models.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-32</validate>
+                </field>
+                <field id="timeout" translate="label comment" type="text" sortOrder="160" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Live Request Timeout (ms)</label>
+                    <comment>Search continues with local matching if the provider is unavailable.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-200-3000</validate>
+                </field>
+                <field id="days" translate="label comment" type="text" sortOrder="170" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Query Vector Cache Lifetime (Days)</label>
+                    <comment>Cache vectors for 1 to 90 days. The cache key contains a digest of the phrase.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-90</validate>
+                </field>
+                <field id="daily" translate="label comment" type="text" sortOrder="180" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Daily AI Input Limit</label>
+                    <comment>Maximum product texts, queries and synonym prompts per store per UTC day. Failed attempts count. Zero blocks requests. This is not a monetary cap.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-0-1000000</validate>
+                </field>
+                <field id="drafts" translate="label comment" type="select" sortOrder="190" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Generate Drafts Daily</label>
+                    <comment>Prepare up to ten disabled drafts per day from the approved phrase list. The store locale guides the wording. Existing synonyms are skipped.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="misses" translate="label comment" type="select" sortOrder="200" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Require Zero Results</label>
+                    <comment>Only consider approved phrases with at least one submitted search and no matches in the past 30 days. Requires aggregate analytics.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="minimum" translate="label comment" type="text" sortOrder="210" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Minimum Phrase Length</label>
+                    <comment>Use 2 to 128 characters for automatic drafts.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-2-128</validate>
+                </field>
+                <field id="maximum" translate="label comment" type="text" sortOrder="220" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Maximum Phrase Length</label>
+                    <comment>Keep at or above the minimum.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-2-128</validate>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\App\RouterList">
+        <arguments>
+            <argument name="routerList" xsi:type="array">
+                <item name="kramkit_search" xsi:type="array">
+                    <item name="class" xsi:type="string">KramKit\ElasticSearch\Controller\Router</item>
+                    <item name="disable" xsi:type="boolean">false</item>
+                    <item name="sortOrder" xsi:type="string">25</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\Cms\Controller\Noroute\Index">
+        <plugin name="kramkit_search_recover" type="KramKit\ElasticSearch\Plugin\MissingPage"/>
+    </type>
+    <type name="Magento\Framework\View\Element\Template">
+        <plugin name="kramkit_search_header" type="KramKit\ElasticSearch\Block\Autocomplete"/>
+    </type>
+    <type name="Magento\CatalogSearch\Controller\Result\Index">
+        <plugin name="kramkit_search_destination" type="KramKit\ElasticSearch\Plugin\Destination"/>
+    </type>
+    <type name="Magento\Search\Model\PopularSearchTerms">
+        <plugin name="kramkit_search_live_rules" type="KramKit\ElasticSearch\Plugin\Destination"/>
+    </type>
+    <type name="Magento\Elasticsearch\ElasticAdapter\SearchAdapter\Mapper">
+        <plugin name="kramkit_search_sort_options" type="KramKit\ElasticSearch\Plugin\SortOptions" sortOrder="40"/>
+    </type>
+    <type name="Magento\CatalogSearch\Block\Result">
+        <plugin name="kramkit_search_sort_options" type="KramKit\ElasticSearch\Plugin\SortOptions"/>
+        <plugin name="kramkit_search_measure" type="KramKit\ElasticSearch\Plugin\Measure"/>
+    </type>
+</config>

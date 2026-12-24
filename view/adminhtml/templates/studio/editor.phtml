@@ -1,0 +1,176 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \KramKit\ElasticSearch\Block\Adminhtml\Studio $studio */
+$studio = $block->getParentBlock();
+if (!$studio->editorRequested()) {
+    return;
+}
+
+$rule = $studio->editor();
+?>
+<section id="kk-search-editor" class="kk-studio-card kk-studio-editor" aria-labelledby="kk-editor-title">
+    <?php if ($rule === null): ?>
+        <h2 id="kk-editor-title"><?= $escaper->escapeHtml(__('Rule unavailable')) ?></h2>
+        <p><?= $escaper->escapeHtml(__('The selected search rule could not be found.')) ?></p>
+        <a href="<?= $escaper->escapeUrl($studio->listUrl()) ?>"><?= $escaper->escapeHtml(__('Return to rules')) ?></a>
+    <?php else: ?>
+        <h2 id="kk-editor-title">
+            <?= $escaper->escapeHtml($rule['rule_id'] ? __('Edit search rule') : __('New search rule')) ?>
+        </h2>
+        <form method="post" class="kk-studio-rule-form"
+              action="<?= $escaper->escapeUrl($studio->getUrl('kksearch/studio/save')) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($studio->getFormKey()) ?>"/>
+            <input type="hidden" name="rule_id" value="<?= (int) $rule['rule_id'] ?>"/>
+            <fieldset>
+                <legend><?= $escaper->escapeHtml(__('Rule details')) ?></legend>
+                <div class="kk-studio-fields">
+                    <label class="kk-studio-span-2">
+                        <span><?= $escaper->escapeHtml(__('Rule name')) ?></span>
+                        <input class="admin__control-text" name="name" maxlength="128" required
+                               value="<?= $escaper->escapeHtmlAttr($rule['name']) ?>"/>
+                    </label>
+                    <label>
+                        <span><?= $escaper->escapeHtml(__('Store view')) ?></span>
+                        <select class="admin__control-select" name="store_id">
+                            <?php foreach ($studio->scopeLabels() as $key => $label): ?>
+                                <option value="<?= (int) $key ?>" <?= (int) $rule['store_id'] === $key ? 'selected' : '' ?>>
+                                    <?= $escaper->escapeHtml($label) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label>
+                        <span><?= $escaper->escapeHtml(__('Status')) ?></span>
+                        <select class="admin__control-select" name="is_active">
+                            <option value="1" <?= (int) $rule['is_active'] === 1 ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml(__('Enabled')) ?>
+                            </option>
+                            <option value="0" <?= (int) $rule['is_active'] === 0 ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml(__('Disabled')) ?>
+                            </option>
+                        </select>
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend><?= $escaper->escapeHtml(__('Matching and result')) ?></legend>
+                <div class="kk-studio-fields">
+                    <label>
+                        <span><?= $escaper->escapeHtml(__('Match type')) ?></span>
+                        <select class="admin__control-select" name="match_type" data-role="studio-match">
+                            <?php foreach ($studio->matchLabels() as $key => $label): ?>
+                                <option value="<?= $escaper->escapeHtmlAttr($key) ?>"
+                                    <?= $rule['match_type'] === $key ? 'selected' : '' ?>>
+                                    <?= $escaper->escapeHtml($label) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label class="kk-studio-span-2" data-role="studio-match-phrase">
+                        <span><?= $escaper->escapeHtml(__('Search phrase')) ?></span>
+                        <input class="admin__control-text" name="phrase" maxlength="255"
+                               value="<?= $escaper->escapeHtmlAttr($rule['phrase']) ?>"/>
+                    </label>
+                    <label>
+                        <span><?= $escaper->escapeHtml(__('Action')) ?></span>
+                        <select class="admin__control-select" name="action" data-role="studio-action">
+                            <?php foreach ($studio->actionLabels() as $key => $label): ?>
+                                <option value="<?= $escaper->escapeHtmlAttr($key) ?>"
+                                    <?= $rule['action'] === $key ? 'selected' : '' ?>>
+                                    <?= $escaper->escapeHtml($label) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <div class="kk-studio-span-3" data-role="studio-value">
+                        <label for="kk-studio-action-value"><?= $escaper->escapeHtml(__('Action value')) ?></label>
+                        <textarea class="admin__control-textarea" id="kk-studio-action-value" name="value"
+                                  maxlength="2048" rows="2"
+                                  aria-describedby="kk-studio-value-help"><?= $escaper->escapeHtml($rule['value']) ?></textarea>
+                        <div id="kk-studio-value-help" class="kk-studio-help" aria-live="polite">
+                            <span data-action="pin boost bury exclude" hidden>
+                                <?= $escaper->escapeHtml(__('Enter product SKUs separated by commas.')) ?>
+                            </span>
+                            <span data-action="boost_filter bury_filter" hidden>
+                                <?= $escaper->escapeHtml(__(
+                                    'Use numeric category or option IDs. Separate conditions within a group with semicolons.'
+                                )) ?>
+                            </span>
+                            <span data-action="synonym equivalent" hidden>
+                                <?= $escaper->escapeHtml(__('Enter alternative phrases separated by commas.')) ?>
+                            </span>
+                            <span data-action="replace suggest" hidden>
+                                <?= $escaper->escapeHtml(__('Enter a single search phrase.')) ?>
+                            </span>
+                            <span data-action="redirect" hidden>
+                                <?= $escaper->escapeHtml(__('Enter a store-relative path such as /sale.')) ?>
+                            </span>
+                            <span data-action="banner" hidden>
+                                <?= $escaper->escapeHtml(__('Enter the plain text to display above results.')) ?>
+                            </span>
+                        </div>
+                        <div class="kk-studio-condition-examples" data-action="boost_filter bury_filter" hidden>
+                            <span><?= $escaper->escapeHtml(__('Insert an example and replace the sample IDs')) ?></span>
+                            <div>
+                                <?php foreach ([
+                                    'category_ids=12,23' => __('Category IDs'),
+                                    'color=4' => __('Option IDs'),
+                                    'kk_search_sales>=10' => __('Units sold'),
+                                    'AND(category_ids=12; color=4)' => __('All conditions'),
+                                    'OR(category_ids=12; color=4)' => __('Any condition'),
+                                    'NOT(color=4)' => __('Negate a condition')
+                                ] as $example => $label): ?>
+                                    <button class="action-secondary" type="button" data-role="studio-condition-example"
+                                            data-example="<?= $escaper->escapeHtmlAttr($example) ?>">
+                                        <?= $escaper->escapeHtml($label) ?>
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kk-studio-help kk-studio-span-3" data-role="studio-stop-help" hidden>
+                        <?= $escaper->escapeHtml(__('Use Exact phrase with a single word to ignore.')) ?>
+                    </div>
+                    <label data-role="studio-weight">
+                        <span><?= $escaper->escapeHtml(__('Ranking weight')) ?></span>
+                        <input class="admin__control-text" type="number" name="weight" min="1" max="100"
+                               value="<?= (int) $rule['weight'] ?>"/>
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend><?= $escaper->escapeHtml(__('Schedule and priority')) ?></legend>
+                <div class="kk-studio-fields">
+                    <label>
+                        <span><?= $escaper->escapeHtml(__('Priority')) ?></span>
+                        <input class="admin__control-text" type="number" name="priority" required min="-1000000" max="1000000"
+                               value="<?= (int) $rule['priority'] ?>" aria-describedby="kk-studio-priority-help"/>
+                        <small class="kk-studio-help" id="kk-studio-priority-help">
+                            <?= $escaper->escapeHtml(__('Higher priorities run first.')) ?>
+                        </small>
+                    </label>
+                    <label>
+                        <span><?= $escaper->escapeHtml(__('Starts at (UTC)')) ?></span>
+                        <input class="admin__control-text" type="datetime-local" name="starts_at" step="1"
+                               value="<?= $escaper->escapeHtmlAttr($studio->dateInput($rule['starts_at'])) ?>"/>
+                    </label>
+                    <label>
+                        <span><?= $escaper->escapeHtml(__('Ends at (UTC)')) ?></span>
+                        <input class="admin__control-text" type="datetime-local" name="ends_at" step="1"
+                               value="<?= $escaper->escapeHtmlAttr($studio->dateInput($rule['ends_at'])) ?>"/>
+                    </label>
+                </div>
+            </fieldset>
+
+            <?= /* @noEscape */ $studio->getChildBlock('compare')->setData('draft', $rule)->toHtml() ?>
+
+            <div class="kk-studio-action-bar">
+                <button class="action-primary" type="submit"><?= $escaper->escapeHtml(__('Save rule')) ?></button>
+                <a href="<?= $escaper->escapeUrl($studio->listUrl($studio->filters())) ?>"><?= $escaper->escapeHtml(__('Cancel')) ?></a>
+            </div>
+        </form>
+    <?php endif; ?>
+</section>

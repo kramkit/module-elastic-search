@@ -1,0 +1,77 @@
+<?php
+declare(strict_types=1);
+
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = $block->getData('links');
+if (!$data) {
+    return;
+}
+$groups = [];
+foreach (['categories' => __('Categories'), 'pages' => __('Pages'), 'suggestions' => __('Related searches'),
+             'recovery' => __('Other products to explore')] as $key => $label) {
+    if ($data[$key]) {
+        $groups[$key] = ['title' => $label, 'links' => $data[$key]];
+    }
+}
+foreach ($data['sections'] as $section) {
+    if ($section['links']) {
+        $groups[$section['key']] = $section;
+    }
+}
+if (!$groups && !$data['banner'] && !$data['correction'] && !$data['within'] && !$data['empty_html']) {
+    return;
+}
+$tabs = $data['tabs'] && count($groups) > 1;
+?>
+<section class="kk-results" aria-label="<?= $escaper->escapeHtmlAttr(__('More ways to explore')) ?>">
+    <?php if ($data['banner']): ?>
+        <p class="kk-results-note"><?= $escaper->escapeHtml($data['banner']) ?></p>
+    <?php endif; ?>
+    <?php if ($data['correction']): ?>
+        <p><?= $escaper->escapeHtml(__('Did you mean')) ?>
+            <a href="<?= $escaper->escapeUrl($data['correction_url']) ?>"><?= $escaper->escapeHtml($data['correction']) ?></a>?
+        </p>
+    <?php endif; ?>
+    <?php if ($data['within']): ?>
+        <form class="kk-refine" method="get" action="<?= $escaper->escapeUrl($block->getUrl('catalogsearch/result')) ?>">
+            <input type="hidden" name="q" value="<?= $escaper->escapeHtmlAttr($data['query']) ?>">
+            <?php foreach ($data['filters'] as $key => $value): ?>
+                <input type="hidden" name="<?= $escaper->escapeHtmlAttr($key) ?>" value="<?= $escaper->escapeHtmlAttr($value) ?>">
+            <?php endforeach; ?>
+            <label for="kk-within"><?= $escaper->escapeHtml(__('Search within results')) ?></label>
+            <input type="search" id="kk-within" name="kk_within" maxlength="128"
+                   value="<?= $escaper->escapeHtmlAttr($data['refinement']) ?>">
+            <button type="submit"><?= $escaper->escapeHtml(__('Refine')) ?></button>
+            <?php if ($data['refinement'] !== ''): ?>
+                <a href="<?= $escaper->escapeUrl($block->getUrl('catalogsearch/result', [
+                    '_query' => ['q' => $data['query']] + $data['filters']
+                ])) ?>"><?= $escaper->escapeHtml(__('Clear refinement')) ?></a>
+            <?php endif; ?>
+        </form>
+    <?php endif; ?>
+    <?php if ($groups): ?>
+        <div class="<?= $tabs ? 'kk-results-tabs' : 'kk-results-list' ?>">
+        <?php foreach ($groups as $key => $group): ?>
+            <?php if ($tabs): ?>
+                <input type="radio" name="kk-result-section" id="kk-tab-<?= $escaper->escapeHtmlAttr($key) ?>"
+                       <?= $key === array_key_first($groups) ? 'checked' : '' ?>>
+                <label for="kk-tab-<?= $escaper->escapeHtmlAttr($key) ?>">
+                    <?= $escaper->escapeHtml($group['title']) ?> (<?= count($group['links']) ?>)
+                </label>
+            <?php endif; ?>
+            <div class="kk-results-row">
+                <?php if (!$tabs): ?><strong><?= $escaper->escapeHtml($group['title']) ?></strong><?php endif; ?>
+                <?php foreach ($group['links'] as $entry): ?>
+                    <a href="<?= $escaper->escapeUrl($entry['url']) ?>"<?= $key === 'stores' ? ' rel="noreferrer"' : '' ?>>
+                        <?= $escaper->escapeHtml($entry['name']) ?>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+    <?php if ($data['empty_html']): ?>
+        <div class="kk-results-empty"><?= /* @noEscape */ $data['empty_html'] ?></div>
+    <?php endif; ?>
+</section>

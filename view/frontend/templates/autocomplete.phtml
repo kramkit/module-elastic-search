@@ -1,0 +1,200 @@
+<?php
+
+declare(strict_types=1);
+
+use KramKit\ElasticSearch\Block\Autocomplete;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Autocomplete $autocomplete */
+$autocomplete = $block->getData('kramkit_search_autocomplete');
+$theme = $block->getData('kramkit_search_theme');
+$instance = $block->getData('kramkit_search_instance_id');
+$widget = is_string($instance) && preg_match('/^kk-widget-[a-f0-9]{16}$/D', $instance);
+$component = $widget ? $instance : $theme;
+$inputId = $widget ? $instance . '-search' : 'search';
+$isHyva = $theme === 'hyva' || $widget;
+$settings = $autocomplete->getSettings();
+if ($widget) {
+    $settings['shortcut'] = $settings['autofocus'] = false;
+}
+$search = $autocomplete->getSearchHelper();
+$placeholder = $settings['placeholder'] === '' ? __('Search the store') : __($settings['placeholder']);
+$nativeMaximum = (int) $search->getMaxQueryLength();
+$maximum = $nativeMaximum > 0 ? min($settings['maximum'], $nativeMaximum) : $settings['maximum'];
+$messages = [
+    'title' => __('Search suggestions'),
+    'products' => __('Products'),
+    'categories' => __('Categories'),
+    'pages' => __('Pages'),
+    'popular' => __('Popular searches'),
+    'suggestions' => __('Suggestions'),
+    'related' => __('Related searches'),
+    'recent' => __('Recent searches'),
+    'viewed' => __('Recently viewed'),
+    'brands' => __('Brands'),
+    'stores' => __('Stores'),
+    'bestsellers' => __('Bestsellers'),
+    'featured' => __('Featured'),
+    'blog' => __('Blog'),
+    'faq' => __('Frequently asked questions'),
+    'landing' => __('Explore'),
+    'locations' => __('Locations'),
+    'enable' => __('Remember searches on this device'),
+    'enableViewed' => __('Remember viewed products on this device'),
+    'clear' => __('Clear recent searches'),
+    'clearViewed' => __('Clear viewed products'),
+    'remove' => __('Remove %1 from recent searches'),
+    'loading' => __('Finding matches…'),
+    'minimum' => __('Type at least %1 characters for suggestions.'),
+    'minSearch' => __('Minimum search query length is %1.'),
+    'maxSearch' => __('Use no more than %1 characters.'),
+    'characters' => __('Remove these characters from your search: { } < > |'),
+    'error' => __('Suggestions are temporarily unavailable. You can still submit your search.'),
+    'empty' => __('No matches for “%1”.'),
+    'generic' => __('Try a product name, category, or SKU.'),
+    'matches' => __('%1 product matches'),
+    'oneMatch' => __('1 product match'),
+    'viewAll' => __('View all results'),
+    'correction' => __('Search instead for “%1”'),
+    'redirect' => __('Go to the featured result'),
+    'sku' => __('SKU %1'),
+    'available' => __('In stock'),
+    'unavailable' => __('Out of stock'),
+    'cart' => __('Add to cart'),
+    'addProduct' => __('Add %1 to cart'),
+    'wishlist' => __('Add to wish list'),
+    'chooseList' => __('Choose a wish list'),
+    'listIssue' => __('Could not load your wish lists. Please try again.'),
+    'cancel' => __('Cancel'),
+    'wishProduct' => __('Add %1 to wish list'),
+    'accountManage' => __('Account history'),
+    'accountExplain' => __('Save viewed products and exact product searches to your account. You can delete them at any time.'),
+    'accountEnable' => __('Turn on account history'),
+    'accountDevice' => __('Sync on this device'),
+    'accountClear' => __('Clear account history'),
+    'accountDisable' => __('Turn off and delete account history'),
+    'accountSearches' => __('Account product searches'),
+    'accountViews' => __('Account product views'),
+    'accountEmpty' => __('Your account history is empty.'),
+    'accountLoading' => __('Loading account history…'),
+    'accountSignIn' => __('Sign in to use account history.'),
+    'accountError' => __('Account history is temporarily unavailable.'),
+    'accountCleared' => __('Account history cleared.'),
+    'accountOff' => __('Account history turned off and deleted.'),
+    'accountOn' => __('Account history is on.'),
+    'rating' => __('Rating %1 out of 100'),
+    'clearInput' => __('Clear search'),
+];
+?>
+<div class="<?= $isHyva ? 'container mx-auto kk-search-hyva' : 'block block-search kk-search-luma' ?> kk-search"
+     data-kk-search="<?= $escaper->escapeHtmlAttr($widget ? 'widget' : $theme) ?>"
+     data-suggest="<?= $escaper->escapeHtmlAttr($block->getUrl('kksearch/suggest/index')) ?>"
+     data-click="<?= $escaper->escapeHtmlAttr($block->getUrl('kksearch/event/click')) ?>"
+     data-min="<?= (int) $settings['min'] ?>"
+     data-maximum="<?= (int) $maximum ?>"
+     data-products="<?= (int) $settings['products'] ?>"
+     data-native-min="<?= (int) $search->getMinQueryLength() ?>"
+     data-delay="<?= (int) $settings['delay'] ?>"
+     data-recent="<?= (int) $settings['recent'] ?>"
+     data-viewed="<?= (int) $settings['viewed'] ?>"
+     data-account-history="<?= (int) $settings['account_history'] ?>"
+     <?php if ($settings['account_history']): ?>
+         data-account-url="<?= $escaper->escapeHtmlAttr($block->getUrl('kksearch/history/index')) ?>"
+     <?php endif; ?>
+     <?php if ($settings['wishlist']): ?>
+         <?php if ($settings['multiple']): ?>
+             data-wishlists-url="<?= $escaper->escapeUrl($block->getUrl('kksearch/wishlist/lists')) ?>"
+         <?php endif; ?>
+         data-wishlist-url="<?= $escaper->escapeHtmlAttr($block->getUrl('wishlist/index/add')) ?>"
+     <?php endif; ?>
+     data-cart="<?= (int) $settings['cart'] ?>"
+     data-shortcut="<?= (int) $settings['shortcut'] ?>"
+     data-first-click="<?= (int) $settings['first_click'] ?>"
+     data-autofocus="<?= (int) $settings['autofocus'] ?>"
+     data-show-count="<?= (int) $settings['show_count'] ?>"
+     data-show-sku="<?= (int) $settings['show_sku'] ?>"
+     data-show-stock="<?= (int) $settings['show_stock'] ?>"
+     data-mouse="<?= (int) $settings['mouse'] ?>"
+     data-button="<?= (int) $settings['button'] ?>"
+     data-layout="<?= $escaper->escapeHtmlAttr($settings['layout']) ?>"
+     data-panel-width="<?= $escaper->escapeHtmlAttr($settings['panel_width']) ?>"
+     data-input-width="<?= $escaper->escapeHtmlAttr($settings['input_width']) ?>"
+     data-accent="<?= $escaper->escapeHtmlAttr($settings['accent']) ?>"
+     data-order="<?= $escaper->escapeHtmlAttr($settings['order']) ?>"
+     data-titles="<?= $escaper->escapeHtmlAttr($settings['titles']) ?>"
+     data-store="<?= (int) $settings['store'] ?>">
+    <div class="<?= $isHyva ? 'kk-search-content' : 'block-content kk-search-content' ?>">
+        <form class="form minisearch kk-search-form" id="<?= $escaper->escapeHtmlAttr($widget ? $instance . '-form' : 'search_mini_form') ?>" role="search"
+              aria-label="<?= $escaper->escapeHtmlAttr(__('Store')) ?>"
+              method="get" action="<?= $escaper->escapeUrl($search->getResultUrl()) ?>">
+            <?php foreach ($autocomplete->getFormFields($block) as $field): ?>
+                <input type="hidden" name="<?= $escaper->escapeHtmlAttr($field['name']) ?>"
+                       value="<?= $escaper->escapeHtmlAttr($field['value']) ?>">
+            <?php endforeach; ?>
+            <div class="<?= $isHyva ? 'kk-search-field' : 'field search kk-search-field' ?>">
+                <label class="<?= $isHyva ? 'kk-search-visually-hidden' : 'label' ?>" for="<?= $escaper->escapeHtmlAttr($inputId) ?>"
+                       <?= $isHyva ? '' : 'data-role="minisearch-label"' ?>>
+                    <span><?= $escaper->escapeHtml(__('Search')) ?></span>
+                </label>
+                <div class="<?= $isHyva ? 'kk-search-control' : 'control kk-search-control' ?>">
+                    <div class="kk-search-input-wrap">
+                        <input id="<?= $escaper->escapeHtmlAttr($inputId) ?>" data-kk-input type="search" enterkeyhint="search"
+                               class="<?= $isHyva ? 'form-input' : 'input-text' ?>"
+                               name="<?= $escaper->escapeHtmlAttr($search->getQueryParamName()) ?>"
+                               value="<?= $escaper->escapeHtmlAttr(html_entity_decode(
+                                   $search->getEscapedQueryText(),
+                                   ENT_QUOTES | ENT_HTML5,
+                                   'UTF-8'
+                               )) ?>"
+                               placeholder="<?= $escaper->escapeHtmlAttr($placeholder) ?>"
+                               maxlength="<?= (int) $maximum * 2 ?>" autocomplete="off">
+                        <button class="kk-search-clear" type="button" data-kk-clear hidden
+                                aria-label="<?= $escaper->escapeHtmlAttr($messages['clearInput']) ?>">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                        <kbd class="kk-search-shortcut" data-kk-shortcut hidden></kbd>
+                    </div>
+                    <?= $block->getChildHtml() ?>
+                </div>
+            </div>
+            <div class="actions" <?= $settings['button'] ? '' : 'hidden' ?>>
+                <button class="<?= $isHyva ? 'btn btn-primary kk-search-submit' : 'action search' ?>"
+                        type="submit" aria-label="<?= $escaper->escapeHtmlAttr(__('Search')) ?>">
+                    <?php if ($isHyva): ?>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             width="20" height="20" aria-hidden="true" focusable="false">
+                            <circle cx="11" cy="11" r="6.5"/>
+                            <path d="m16 16 4 4"/>
+                        </svg>
+                    <?php else: ?>
+                        <span><?= $escaper->escapeHtml(__('Search')) ?></span>
+                    <?php endif; ?>
+                </button>
+            </div>
+        </form>
+        <div class="kk-search-panel" data-kk-panel hidden
+             <?php foreach ($messages as $key => $message): ?>
+                 data-msg-<?= $escaper->escapeHtmlAttr(strtolower($key)) ?>="<?= $escaper->escapeHtmlAttr($message) ?>"
+             <?php endforeach; ?>>
+            <div class="kk-search-feedback" data-kk-feedback hidden></div>
+            <div class="kk-search-options" id="kk-search-options-<?= $escaper->escapeHtmlAttr($component) ?>"
+                 data-kk-options role="listbox" aria-label="<?= $escaper->escapeHtmlAttr($messages['title']) ?>"></div>
+            <div class="kk-search-preferences" data-kk-preferences hidden></div>
+            <?php if ($settings['account_history']): ?>
+                <div class="kk-search-account" data-kk-account hidden>
+                    <button class="kk-search-account-toggle" type="button" aria-expanded="false"
+                            aria-controls="kk-search-account-<?= $escaper->escapeHtmlAttr($component) ?>" data-kk-account-open>
+                        <?= $escaper->escapeHtml($messages['accountManage']) ?>
+                    </button>
+                    <div class="kk-search-account-detail" id="kk-search-account-<?= $escaper->escapeHtmlAttr($component) ?>"
+                         data-kk-account-detail hidden></div>
+                    <span class="kk-search-visually-hidden" data-kk-account-live role="status" aria-atomic="true"></span>
+                </div>
+            <?php endif; ?>
+        </div>
+        <span class="kk-search-visually-hidden" data-kk-live role="status" aria-atomic="true"></span>
+    </div>
+</div>

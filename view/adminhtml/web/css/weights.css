@@ -1,0 +1,46 @@
+.kk-search-weights:not(:empty) {
+    background: #f3f8f6;
+    border: 1px solid #d3dedc;
+    border-radius: 6px;
+    color: #172f32;
+    margin-bottom: 12px;
+    padding: 14px;
+}
+.kk-search-weights > div:first-child {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: minmax(70px, 1fr) minmax(100px, 2fr);
+}
+.kk-search-weights label {
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 0;
+}
+.kk-search-weights label:first-child {
+    grid-column: 1 / -1;
+}
+.kk-search-weights label :is(input, select) {
+    box-sizing: border-box;
+    display: block;
+    font-weight: 400;
+    margin-top: 5px;
+    width: 100%;
+}
+.kk-search-weights > div:last-child {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+.kk-search-weights [role="status"] {
+    color: #30524d;
+    font-size: 12px;
+}
+.kk-search-weights .action-secondary {
+    background: #1d6458;
+    border-color: #1d6458;
+}
+.kk-search-weights .action-secondary:enabled:hover {
+    background: #0e4b42;
+}

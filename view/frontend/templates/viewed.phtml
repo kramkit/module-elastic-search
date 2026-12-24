@@ -1,0 +1,7 @@
+<?php
+/** @var \Magento\Catalog\Block\Product\View $block */
+$product = $block->getProduct();
+?>
+<?php if ($product && $product->getId()): ?>
+    <span hidden data-kk-view-product="<?= (int)$product->getId() ?>"></span>
+<?php endif; ?>

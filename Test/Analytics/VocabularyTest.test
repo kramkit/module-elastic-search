@@ -1,0 +1,57 @@
+<?php
+declare(strict_types=1);
+namespace Magento\Framework\App {
+    class ResourceConnection {
+        public array $saved = [];
+        public function getConnection() { return $this; }
+        public function getTableName($name) { return $name; }
+        public function select() { return new SelectDouble(); }
+        public function fetchOne($query, $bind = []) {
+            if (is_string($query)) { return 1; }
+            foreach ($this->saved as $row) {
+                if ($row['store_id'] === $query->values['store_id'] && $row['phrase'] === $query->values['phrase']) { return 1; }
+            }
+            return false;
+        }
+    }
+    class SelectDouble {
+        public array $values = [];
+        public function from(...$args) { return $this; }
+        public function where($sql, $value) { $this->values[explode(' ', $sql)[0]] = $value; return $this; }
+        public function limit($value) { return $this; }
+    }
+}
+namespace KramKit\ElasticSearch\Model {
+    class Config {}
+    class RuleValidator { public function validate($data) { return $data; } }
+}
+namespace KramKit\ElasticSearch\Model\Studio {
+    class RuleCatalog {
+        public function __construct(private \Magento\Framework\App\ResourceConnection $db) {}
+        public function save($id, $data) { $this->db->saved[] = $data; }
+    }
+}
+namespace {
+    require __DIR__ . '/../../Model/Analytics/Vocabulary.php';
+    $check = static function ($condition, $message): void { if (!$condition) { throw new RuntimeException($message); } };
+    $misses = [
+        ['phrase' => 'running sheos', 'searches' => 8, 'misses' => 7],
+        ['phrase' => 'private@example.com', 'searches' => 9, 'misses' => 9],
+        ['phrase' => 'bike 1234567', 'searches' => 9, 'misses' => 9],
+        ['phrase' => 'running shoos', 'searches' => 4, 'misses' => 4],
+        ['phrase' => 'running shoee', 'searches' => 20, 'misses' => 5],
+    ];
+    $good = [
+        ['phrase' => 'running shoes', 'searches' => 12, 'misses' => 0],
+        ['phrase' => 'running sheas', 'searches' => 20, 'misses' => 1],
+    ];
+    $results = \KramKit\ElasticSearch\Model\Analytics\Vocabulary::match($misses, $good, 5);
+    $check(count($results) === 1 && $results[0]['phrase'] === 'running sheos' && $results[0]['value'] === 'running shoes', 'bounded safe spelling proposals');
+    $check(\KramKit\ElasticSearch\Model\Analytics\Vocabulary::match($misses, $good, 10) === [], 'higher threshold');
+    $check(\KramKit\ElasticSearch\Model\Analytics\Vocabulary::match($misses, [], 5) === [], 'no eligible target');
+    $db = new \Magento\Framework\App\ResourceConnection();
+    $service = new \KramKit\ElasticSearch\Model\Analytics\Vocabulary($db, new \KramKit\ElasticSearch\Model\Config(), new \KramKit\ElasticSearch\Model\RuleValidator(), new \KramKit\ElasticSearch\Model\Studio\RuleCatalog($db));
+    $check($service->apply(2, $results) === 1 && $service->apply(2, $results) === 0, 'idempotent repeat');
+    $check($db->saved[0]['is_active'] === 0 && $db->saved[0]['store_id'] === 2 && $db->saved[0]['match_type'] === 'exact', 'disabled store-scoped exact draft');
+    echo "Vocabulary checks passed\n";
+}

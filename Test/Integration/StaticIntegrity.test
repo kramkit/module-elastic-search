@@ -1,0 +1,63 @@
+<?php
+declare(strict_types=1);
+
+// Inspect deployed storefront assets without bootstrapping Magento or updating its integrity records.
+if (PHP_SAPI !== 'cli') {
+    exit(2);
+}
+if ($argc !== 3 || !is_file('app/bootstrap.php')
+    || !preg_match('~\A[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\z~', $argv[1])
+    || !preg_match('~\A[a-z]{2,3}_[A-Z]{2}\z~', $argv[2])
+) {
+    fwrite(STDERR, "Run from the Magento root with a theme and locale, for example Magento/luma en_US.\n");
+    exit(2);
+}
+
+$context = "frontend/{$argv[1]}/{$argv[2]}";
+$root = "pub/static/$context";
+$file = "$root/sri-hashes.json";
+if (!is_readable($file)) {
+    fwrite(STDERR, "No readable theme integrity manifest in $root.\n");
+    exit(1);
+}
+try {
+    $manifest = json_decode((string)file_get_contents($file), true, 8, JSON_THROW_ON_ERROR);
+} catch (JsonException) {
+    $manifest = null;
+}
+if (!is_array($manifest)) {
+    fwrite(STDERR, "Invalid theme integrity manifest in $root.\n");
+    exit(1);
+}
+
+$failed = false;
+foreach (['autocomplete', 'search-element'] as $name) {
+    $found = false;
+    foreach (['.js', '.min.js'] as $suffix) {
+        $path = "$context/KramKit_ElasticSearch/js/$name$suffix";
+        if (!is_file("pub/static/$path") && !isset($manifest[$path])) {
+            continue;
+        }
+        $found = true;
+        $expected = $manifest[$path] ?? '';
+        if (!is_readable("pub/static/$path") || !is_string($expected)
+            || !preg_match('/\A(sha256|sha384|sha512)-/', $expected, $algorithm)
+        ) {
+            fwrite(STDERR, "Missing script or valid integrity record for $path.\n");
+            $failed = true;
+            continue;
+        }
+        $actual = $algorithm[1] . '-' . base64_encode(hash_file($algorithm[1], "pub/static/$path", true));
+        if (!hash_equals($expected, $actual)) {
+            fwrite(STDERR, "Integrity mismatch for $path. Redeploy scripts and integrity metadata together.\n");
+            $failed = true;
+            continue;
+        }
+        echo "Verified $path\n";
+    }
+    if (!$found) {
+        fwrite(STDERR, "No deployed $name script for $context.\n");
+        $failed = true;
+    }
+}
+exit($failed ? 1 : 0);

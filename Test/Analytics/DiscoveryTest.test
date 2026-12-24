@@ -1,0 +1,45 @@
+<?php
+declare(strict_types=1);
+namespace { class Zend_Db_Expr { public function __construct(public string $value) {} } }
+namespace Magento\Framework\App {
+    class ResourceConnection {
+        public array $rows = [];
+        public SelectDouble $select;
+        public function getConnection() { return $this; }
+        public function getTableName($name) { return $name; }
+        public function select() { return $this->select = new SelectDouble(); }
+        public function fetchAll($select) { return $this->rows; }
+    }
+    class SelectDouble {
+        public array $where = []; public array $having = [];
+        public function from(...$args) { return $this; }
+        public function where(...$args) { $this->where[] = $args; return $this; }
+        public function having(...$args) { $this->having[] = $args; return $this; }
+        public function group(...$args) { return $this; }
+        public function order(...$args) { return $this; }
+    }
+}
+namespace KramKit\ElasticSearch\Model {
+    class Config {
+        public bool $optIn = true;
+        public function enabled(?int $storeId = null): bool { return true; }
+        public function get(string $path, ?int $storeId = null): string { return $this->optIn ? '1' : '0'; }
+    }
+}
+namespace {
+    require __DIR__ . '/../../Model/Analytics/Discovery.php';
+    $db = new \Magento\Framework\App\ResourceConnection();
+    $config = new \KramKit\ElasticSearch\Model\Config();
+    $discovery = new \KramKit\ElasticSearch\Model\Analytics\Discovery($db, $config);
+    $check = static function ($condition, $message): void { if (!$condition) { throw new \RuntimeException($message); } };
+    $db->rows = [['phrase' => 'Blue Shoes'], ['phrase' => 'private raw query'], ['phrase' => 'Blue Boots']];
+    $result = $discovery->rank(3, 'blue', ['Blue Shoes', 'Blue Boots', 'secret@example.com'], 10, 30, 1);
+    $check($result === ['Blue Shoes', 'Blue Boots'], 'only curated matching phrases are returned');
+    $check($db->select->having[0][1] === 3, 'minimum sample floor');
+    $check(in_array(['store_id = ?', 3], $db->select->where, true), 'store scope');
+    $check(in_array(['source = ?', 'results'], $db->select->where, true), 'submitted searches only');
+    $check($discovery->rank(3, 'secret@example.com', ['Blue Shoes'], 10, 30, 3) === [], 'reject sensitive input');
+    $config->optIn = false;
+    $check($discovery->rank(3, '', ['Blue Shoes'], 10, 30, 3) === [], 'opt-out');
+    echo "Discovery checks passed\n";
+}

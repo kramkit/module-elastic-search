@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="kramkit_search_prune" instance="KramKit\ElasticSearch\Cron\Prune" method="execute">
+            <schedule>23 3 * * *</schedule>
+        </job>
+        <job name="kramkit_search_prune_history" instance="KramKit\ElasticSearch\Model\AccountHistory" method="prune">
+            <schedule>37 3 * * *</schedule>
+        </job>
+        <job name="kramkit_search_refresh_feeds" instance="KramKit\ElasticSearch\Model\Integration\ScheduledImport" method="execute">
+            <schedule>11 * * * *</schedule>
+        </job>
+        <job name="kramkit_search_refresh_vectors" instance="KramKit\ElasticSearch\Model\Cloud\Publisher" method="scheduled">
+            <schedule>17 2 * * *</schedule>
+        </job>
+        <job name="kramkit_search_cloud_drafts" instance="KramKit\ElasticSearch\Model\Cloud\DraftQueue" method="execute">
+            <schedule>41 3 * * *</schedule>
+        </job>
+        <job name="kramkit_search_clean_usage" instance="KramKit\ElasticSearch\Model\Cloud\Usage" method="prune">
+            <schedule>47 3 * * *</schedule>
+        </job>
+    </group>
+</config>

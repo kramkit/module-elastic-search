@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<widgets xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Widget:etc/widget.xsd">
+    <widget id="kramkit_search_widget" class="KramKit\ElasticSearch\Block\Widget\Search">
+        <label translate="true">KramKit Search</label>
+        <description translate="true">Add a standalone store search form.</description>
+    </widget>
+</widgets>

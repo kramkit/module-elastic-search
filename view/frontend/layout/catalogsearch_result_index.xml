@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head><css src="KramKit_ElasticSearch::css/results.css"/></head>
+    <body>
+        <referenceBlock name="search.result">
+            <block class="Magento\Framework\View\Element\Template" name="kk.search.links" as="kk_search_links" template="KramKit_ElasticSearch::results.phtml" ifconfig="kramkit_search/general/enabled"/>
+        </referenceBlock>
+    </body>
+</page>

@@ -1,0 +1,34 @@
+<?php
+/** @var \KramKit\ElasticSearch\Block\Brands $block */
+$brand = $block->current();
+$products = $block->products();
+?>
+<?php if ($brand && $products): ?>
+<div class="kk-brands">
+    <p><a href="<?= $block->escapeUrl($block->getUrl('kksearch/brands/index')) ?>"><?= $block->escapeHtml(__('All brands')) ?></a></p>
+    <?php if ($brand['image'] !== ''): ?>
+        <img class="kk-brand-mark" src="<?= $block->escapeUrl($brand['image']) ?>" alt="">
+    <?php endif; ?>
+    <p class="kk-brand-intro"><?= $block->escapeHtml($brand['description']) ?></p>
+    <?php if (!$products->getSize()): ?>
+        <p><?= $block->escapeHtml(__('No products are available for this brand.')) ?></p>
+    <?php else: ?>
+        <ul class="kk-brand-products">
+            <?php foreach ($products as $product): ?>
+                <li>
+                    <a href="<?= $block->escapeUrl($product->getProductUrl()) ?>">
+                        <?= /* @noEscape */ $block->getImage($product, 'category_page_grid')->toHtml() ?>
+                        <span><?= $block->escapeHtml($product->getName()) ?></span>
+                    </a>
+                    <?= /* @noEscape */ $block->getProductPrice($product) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <nav class="kk-brand-pagination" aria-label="<?= $block->escapeHtmlAttr(__('Product pages')) ?>">
+            <?php if ($block->pageNumber() > 1): ?><a rel="prev" href="<?= $block->escapeUrl($block->getUrl('kksearch/brands/view', ['id' => $brand['id'], '_query' => ['p' => $block->pageNumber() - 1]])) ?>"><?= $block->escapeHtml(__('Previous')) ?></a><?php endif; ?>
+            <span><?= $block->escapeHtml(__('Page %1 of %2', $block->pageNumber(), max(1, (int)ceil($products->getSize() / 24)))) ?></span>
+            <?php if ($block->pageNumber() * 24 < $products->getSize()): ?><a rel="next" href="<?= $block->escapeUrl($block->getUrl('kksearch/brands/view', ['id' => $brand['id'], '_query' => ['p' => $block->pageNumber() + 1]])) ?>"><?= $block->escapeHtml(__('Next')) ?></a><?php endif; ?>
+        </nav>
+    <?php endif; ?>
+</div>
+<?php endif; ?>

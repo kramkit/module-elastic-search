@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KramKit_ElasticSearch::manage" title="KramKit Search Studio" translate="title" module="KramKit_ElasticSearch" parent="Magento_Backend::marketing_seo" sortOrder="65" action="kksearch/studio/index" resource="KramKit_ElasticSearch::manage"/>
+        <add id="KramKit_ElasticSearch::reports" title="Search Insights" translate="title" module="KramKit_ElasticSearch" parent="Magento_Backend::marketing_seo" sortOrder="66" action="kksearch/report/index" resource="KramKit_ElasticSearch::reports"/>
+    </menu>
+</config>

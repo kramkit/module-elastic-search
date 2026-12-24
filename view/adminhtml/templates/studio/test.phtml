@@ -1,0 +1,85 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \KramKit\ElasticSearch\Block\Adminhtml\Studio $studio */
+$studio = $block->getParentBlock();
+$test = $studio->liveTest();
+$result = $test['result'];
+?>
+<section id="kk-search-test" class="kk-studio-card" aria-labelledby="kk-test-title">
+    <h2 id="kk-test-title"><?= $escaper->escapeHtml(__('Live query test')) ?></h2>
+    <p class="kk-studio-help"><?= $escaper->escapeHtml(__('Run a search using the enabled rules for a store view.')) ?></p>
+    <form method="post" class="kk-studio-test-form"
+          action="<?= $escaper->escapeUrl($studio->getUrl('kksearch/studio/preview')) ?>">
+        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($studio->getFormKey()) ?>"/>
+        <label>
+            <span><?= $escaper->escapeHtml(__('Query')) ?></span>
+            <input class="admin__control-text" name="query" type="search" required maxlength="255"
+                   value="<?= $escaper->escapeHtmlAttr($test['query']) ?>"/>
+        </label>
+        <label>
+            <span><?= $escaper->escapeHtml(__('Store view')) ?></span>
+            <select class="admin__control-select" name="test_store" required>
+                <option value=""><?= $escaper->escapeHtml(__('Select a store view')) ?></option>
+                <?php foreach ($studio->stores() as $key => $label): ?>
+                    <option value="<?= (int) $key ?>" <?= $test['store'] === $key ? 'selected' : '' ?>>
+                        <?= $escaper->escapeHtml($label) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <button type="submit" class="action-primary"><?= $escaper->escapeHtml(__('Run test')) ?></button>
+    </form>
+
+    <?php if (is_array($result)): ?>
+        <div class="kk-studio-test-results" aria-live="polite">
+            <h3><?= $escaper->escapeHtml(__('Results for "%1"', $result['query'])) ?></h3>
+            <dl class="kk-studio-test-summary">
+                <dt><?= $escaper->escapeHtml(__('Effective query')) ?></dt>
+                <dd><?= $escaper->escapeHtml($result['effective']) ?></dd>
+                <?php foreach ([
+                    'budget' => __('Price filter'),
+                    'correction' => __('Correction'),
+                    'redirect' => __('Redirect path'),
+                    'banner' => __('Banner text'),
+                ] as $key => $label): ?>
+                    <?php if (!empty($result[$key])): ?>
+                        <dt><?= $escaper->escapeHtml($label) ?></dt>
+                        <dd><?= $escaper->escapeHtml($result[$key]) ?></dd>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+                <dt><?= $escaper->escapeHtml(__('Product count')) ?></dt>
+                <dd><?= (int) $result['total'] ?></dd>
+            </dl>
+            <h4><?= $escaper->escapeHtml(__('Matched rules')) ?></h4>
+            <?php if ($result['rules']): ?>
+                <ul class="kk-studio-matched-rules">
+                    <?php foreach ($result['rules'] as $rule): ?>
+                        <li><?= $escaper->escapeHtml($rule) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php else: ?>
+                <p><?= $escaper->escapeHtml(__('No rules matched.')) ?></p>
+            <?php endif; ?>
+            <?php if ($result['products']): ?>
+                <h4><?= $escaper->escapeHtml(__('Top products')) ?></h4>
+                <table class="data-grid">
+                    <thead>
+                    <tr>
+                        <th scope="col"><?= $escaper->escapeHtml(__('Product')) ?></th>
+                        <th scope="col"><?= $escaper->escapeHtml(__('SKU')) ?></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($result['products'] as $product): ?>
+                        <tr>
+                            <td><?= $escaper->escapeHtml($product['name']) ?></td>
+                            <td><?= $escaper->escapeHtml($product['sku']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+</section>

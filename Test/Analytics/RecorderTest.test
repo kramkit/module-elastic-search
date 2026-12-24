@@ -1,0 +1,34 @@
+<?php
+declare(strict_types=1);
+// Run directly with PHP; no Magento database or application bootstrap is needed.
+namespace Magento\Framework\App {
+    class DeploymentConfig { public function get($key) { return 'test-secret'; } }
+    class ResourceConnection { public array $queries = []; public array $nonces = []; public function insert($table, $data) { if (isset($this->nonces[$data['nonce']])) { throw new \RuntimeException('duplicate'); } $this->nonces[$data['nonce']] = true; } public function getConnection() { return $this; } public function getTableName($name) { return $name; } public function query($sql, $args) { $this->queries[] = [$sql, $args]; } }
+}
+namespace KramKit\ElasticSearch\Model {
+    class Config { public bool $optIn = true; public function enabled(?int $storeId = null): bool { return true; } public function get(string $path, ?int $storeId = null): string { return $this->optIn ? '1' : '0'; } }
+}
+namespace {
+    require __DIR__ . '/../../Model/Analytics/Recorder.php';
+    $db = new \Magento\Framework\App\ResourceConnection();
+    $config = new \KramKit\ElasticSearch\Model\Config();
+    $recorder = new \KramKit\ElasticSearch\Model\Analytics\Recorder($db, $config, new \Magento\Framework\App\DeploymentConfig());
+    $check = static function ($condition, $message): void { if (!$condition) { throw new \RuntimeException($message); } };
+    $check($recorder->record('person@example.com', 0, 'suggest', 1) === '', 'email rejected');
+    $check($recorder->record('123456789', 0, 'results', 1) === '', 'numeric identifier rejected');
+    $check(count($db->queries) === 0, 'sensitive phrases not stored');
+    $config->optIn = false;
+    $check($recorder->record('blue shoes', 0, 'suggest', 1) === '', 'opt-out');
+    $config->optIn = true;
+    $token = $recorder->record('blue shoes', 2, 'suggest', 1, [12]);
+    $check($token !== '' && count($db->queries) === 1, 'record search');
+    $recorder->click($token, 'product', 13, 1);
+    $recorder->click($token, 'product', 12, 2);
+    $recorder->click($token . 'x', 'product', 12, 1);
+    $check(count($db->queries) === 1, 'reject forged, wrong-store and unlisted product');
+    $recorder->click($token, 'product', 12, 1);
+    $check(count($db->queries) === 3, 'record valid product click');
+    $recorder->click($token, 'product', 12, 1);
+    $check(count($db->queries) === 3, 'reject replay');
+    echo "Recorder checks passed\n";
+}

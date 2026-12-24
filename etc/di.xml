@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="KramKit\ElasticSearch\Model\Engine\Plan">
+        <arguments>
+            <argument name="conditions" xsi:type="object">KramKit\ElasticSearch\Model\Engine\Conditions</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ElasticSearch\Model\RuleValidator">
+        <arguments>
+            <argument name="conditions" xsi:type="object">KramKit\ElasticSearch\Model\Engine\Conditions</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Config\Model\Config\TypePool">
+        <arguments>
+            <argument name="sensitive" xsi:type="array">
+                <item name="kramkit_search/cloud/openai_key" xsi:type="string">1</item>
+                <item name="kramkit_search/cloud/gemini_key" xsi:type="string">1</item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="elasticsearch5FieldProvider" type="Magento\Elasticsearch\Model\Adapter\FieldMapper\Product\CompositeFieldProvider">
+        <arguments>
+            <argument name="providers" xsi:type="array">
+                <item name="kramkit_search" xsi:type="object">KramKit\ElasticSearch\Model\Index\Mapping</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="additionalFieldsProviderForElasticsearch" type="Magento\AdvancedSearch\Model\Adapter\DataMapper\AdditionalFieldsProvider">
+        <arguments>
+            <argument name="fieldsProviders" xsi:type="array">
+                <item name="kramkit_search" xsi:type="object">KramKit\ElasticSearch\Model\Index\Signals</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Magento\Elasticsearch\SearchAdapter\Query\Builder\Sort\EntityId">
+        <plugin name="kramkit_search_numeric_order" type="KramKit\ElasticSearch\Plugin\EntityOrder"/>
+    </type>
+    <type name="Magento\Elasticsearch\Model\Adapter\Index\Builder">
+        <plugin name="kramkit_search_analysis" type="KramKit\ElasticSearch\Plugin\Analysis"/>
+    </type>
+    <type name="Magento\Elasticsearch\ElasticAdapter\SearchAdapter\Mapper">
+        <plugin name="kramkit_search_relevance" type="KramKit\ElasticSearch\Plugin\Relevance" sortOrder="20"/>
+    </type>
+    <type name="KramKit\ElasticSearch\Model\Catalog">
+        <arguments>
+            <argument name="collections" xsi:type="object">elasticsearchFulltextSearchCollectionFactory</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="kramkit_search_health" xsi:type="object">KramKit\ElasticSearch\Console\Health</item>
+                <item name="kramkit_search_cloud" xsi:type="object">KramKit\ElasticSearch\Console\Cloud</item>
+                <item name="kramkit_search_import" xsi:type="object">KramKit\ElasticSearch\Console\Import</item>
+                <item name="kramkit_search_learn" xsi:type="object">KramKit\ElasticSearch\Console\Learn</item>
+                <item name="kramkit_search_vocabulary" xsi:type="object">KramKit\ElasticSearch\Console\Vocabulary</item>
+                <item name="kramkit_search_check" xsi:type="object">KramKit\ElasticSearch\Console\Check</item>
+                <item name="kramkit_search_vectors" xsi:type="object">KramKit\ElasticSearch\Console\Vectors</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ElasticSearch\Model\Analytics\Recorder">
+        <arguments>
+            <argument name="sessions" xsi:type="object">KramKit\ElasticSearch\Model\Analytics\SessionCounts</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ElasticSearch\Block\Adminhtml\Report">
+        <arguments>
+            <argument name="sessions" xsi:type="object">KramKit\ElasticSearch\Model\Analytics\SessionCounts</argument>
+        </arguments>
+    </type>
+</config>

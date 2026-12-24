@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="KramKit_ElasticSearch::css/autocomplete.css"/>
+        <script src="KramKit_ElasticSearch::js/autocomplete.js" defer="defer"/>
+    </head>
+</page>

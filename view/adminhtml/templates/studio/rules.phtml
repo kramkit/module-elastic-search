@@ -1,0 +1,184 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \KramKit\ElasticSearch\Block\Adminhtml\Studio $studio */
+$studio = $block->getParentBlock();
+$rules = $studio->rules();
+$filters = $studio->filters();
+$actions = $studio->actionLabels();
+$matches = $studio->matchLabels();
+?>
+<section id="kk-search-rules" class="kk-studio-card" aria-labelledby="kk-rules-title">
+    <div class="kk-studio-section-header">
+        <h2 id="kk-rules-title"><?= $escaper->escapeHtml(__('Search rules')) ?></h2>
+        <a class="action-primary" href="<?= $escaper->escapeUrl($studio->listUrl(
+            $filters + ['edit' => 'new', 'p' => $rules['page']],
+            'kk-search-editor'
+        )) ?>"><?= $escaper->escapeHtml(__('New rule')) ?></a>
+    </div>
+
+    <form method="get" class="kk-studio-filters"
+          action="<?= $escaper->escapeUrl($studio->listUrl()) ?>">
+        <label>
+            <span><?= $escaper->escapeHtml(__('Name or phrase')) ?></span>
+            <input class="admin__control-text" name="search" maxlength="128"
+                   value="<?= $escaper->escapeHtmlAttr($filters['search']) ?>"/>
+        </label>
+        <label>
+            <span><?= $escaper->escapeHtml(__('Store scope')) ?></span>
+            <select class="admin__control-select" name="scope">
+                <option value=""><?= $escaper->escapeHtml(__('All scopes')) ?></option>
+                <?php foreach ($studio->scopeLabels() as $key => $label): ?>
+                    <option value="<?= (int) $key ?>" <?= (string) $key === $filters['scope'] ? 'selected' : '' ?>>
+                        <?= $escaper->escapeHtml($label) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <label>
+            <span><?= $escaper->escapeHtml(__('Status')) ?></span>
+            <select class="admin__control-select" name="status">
+                <option value=""><?= $escaper->escapeHtml(__('All statuses')) ?></option>
+                <option value="1" <?= $filters['status'] === '1' ? 'selected' : '' ?>>
+                    <?= $escaper->escapeHtml(__('Enabled')) ?>
+                </option>
+                <option value="0" <?= $filters['status'] === '0' ? 'selected' : '' ?>>
+                    <?= $escaper->escapeHtml(__('Disabled')) ?>
+                </option>
+            </select>
+        </label>
+        <label>
+            <span><?= $escaper->escapeHtml(__('Action')) ?></span>
+            <select class="admin__control-select" name="action_filter">
+                <option value=""><?= $escaper->escapeHtml(__('All actions')) ?></option>
+                <?php foreach ($actions as $key => $label): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($key) ?>"
+                        <?= $filters['action_filter'] === $key ? 'selected' : '' ?>>
+                        <?= $escaper->escapeHtml($label) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <div class="kk-studio-action-bar">
+            <button type="submit" class="action-secondary"><?= $escaper->escapeHtml(__('Filter')) ?></button>
+            <?php if (implode('', $filters) !== ''): ?>
+                <a href="<?= $escaper->escapeUrl($studio->listUrl()) ?>"><?= $escaper->escapeHtml(__('Clear')) ?></a>
+            <?php endif; ?>
+        </div>
+    </form>
+
+    <?php if ($rules['rows'] === []): ?>
+        <div class="kk-studio-empty">
+            <p><?= $escaper->escapeHtml(__('No search rules match these filters.')) ?></p>
+        </div>
+    <?php else: ?>
+        <div class="kk-studio-table-scroll" tabindex="0"
+             aria-label="<?= $escaper->escapeHtmlAttr(__('Search rules table')) ?>">
+            <table class="data-grid kk-studio-rules-table">
+                <thead>
+                <tr>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Rule')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Match')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Action')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Status and schedule')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Priority')) ?></th>
+                    <th scope="col"><?= $escaper->escapeHtml(__('Manage')) ?></th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($rules['rows'] as $rule): ?>
+                    <?php
+                    $id = (int) $rule['rule_id'];
+                    [$status, $statusLabel] = $studio->ruleStatus($rule);
+                    ?>
+                    <tr>
+                        <td>
+                            <a class="kk-studio-rule-name"
+                               href="<?= $escaper->escapeUrl($studio->listUrl(
+                                   $filters + ['edit' => $id, 'p' => $rules['page']],
+                                   'kk-search-editor'
+                               )) ?>"><?= $escaper->escapeHtml($rule['name']) ?></a>
+                            <div class="kk-studio-help">
+                                <?= $escaper->escapeHtml($studio->scopeLabel((int) $rule['store_id'])) ?>
+                            </div>
+                        </td>
+                        <td>
+                            <?= $escaper->escapeHtml($matches[$rule['match_type']] ?? $rule['match_type']) ?>
+                            <?php if ($rule['phrase'] !== ''): ?>
+                                <div class="kk-studio-help"><?= $escaper->escapeHtml($rule['phrase']) ?></div>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= $escaper->escapeHtml($actions[$rule['action']] ?? $rule['action']) ?></td>
+                        <td>
+                            <span class="kk-studio-status kk-studio-status--<?= $escaper->escapeHtmlAttr($status) ?>">
+                                <?= $escaper->escapeHtml($statusLabel) ?>
+                            </span>
+                            <?php if ($rule['starts_at']): ?>
+                                <div class="kk-studio-help">
+                                    <?= $escaper->escapeHtml(__('Starts %1 UTC', $rule['starts_at'])) ?>
+                                </div>
+                            <?php endif; ?>
+                            <?php if ($rule['ends_at']): ?>
+                                <div class="kk-studio-help">
+                                    <?= $escaper->escapeHtml(__('Ends %1 UTC', $rule['ends_at'])) ?>
+                                </div>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= (int) $rule['priority'] ?></td>
+                        <td>
+                            <form method="post" class="kk-studio-row-actions"
+                                  action="<?= $escaper->escapeUrl($studio->getUrl('kksearch/studio/change')) ?>">
+                                <input type="hidden" name="form_key"
+                                       value="<?= $escaper->escapeHtmlAttr($studio->getFormKey()) ?>"/>
+                                <input type="hidden" name="rule_id" value="<?= $id ?>"/>
+                                <?php foreach ($filters + ['p' => $rules['page']] as $key => $value): ?>
+                                    <input type="hidden" name="<?= $escaper->escapeHtmlAttr($key) ?>"
+                                           value="<?= $escaper->escapeHtmlAttr($value) ?>"/>
+                                <?php endforeach; ?>
+                                <button class="action-tertiary" type="submit" name="operation"
+                                        value="<?= (int) $rule['is_active'] === 1 ? 'disable' : 'enable' ?>">
+                                    <?= $escaper->escapeHtml((int) $rule['is_active'] ? __('Disable') : __('Enable')) ?>
+                                </button>
+                                <button class="action-tertiary" type="button" data-role="studio-confirm"
+                                        data-operation="duplicate"
+                                        data-title="<?= $escaper->escapeHtmlAttr(__('Duplicate search rule')) ?>"
+                                        data-confirm="<?= $escaper->escapeHtmlAttr(
+                                            __('Create a disabled copy of "%1"?', $rule['name'])
+                                        ) ?>">
+                                    <?= $escaper->escapeHtml(__('Duplicate')) ?>
+                                </button>
+                                <button class="action-tertiary kk-studio-danger" type="button" data-role="studio-confirm"
+                                        data-operation="delete"
+                                        data-title="<?= $escaper->escapeHtmlAttr(__('Delete search rule')) ?>"
+                                        data-confirm="<?= $escaper->escapeHtmlAttr(
+                                            __('Permanently delete the rule "%1"?', $rule['name'])
+                                        ) ?>">
+                                    <?= $escaper->escapeHtml(__('Delete')) ?>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <nav class="kk-studio-pagination" aria-label="<?= $escaper->escapeHtmlAttr(__('Rule pages')) ?>">
+            <span><?= $escaper->escapeHtml(__(
+                '%1 rules · Page %2 of %3',
+                $rules['total'],
+                $rules['page'],
+                $rules['last_page']
+            )) ?></span>
+            <?php if ($rules['page'] > 1): ?>
+                <a href="<?= $escaper->escapeUrl($studio->listUrl($filters + ['p' => $rules['page'] - 1])) ?>">
+                    <?= $escaper->escapeHtml(__('Previous page')) ?>
+                </a>
+            <?php endif; ?>
+            <?php if ($rules['page'] < $rules['last_page']): ?>
+                <a href="<?= $escaper->escapeUrl($studio->listUrl($filters + ['p' => $rules['page'] + 1])) ?>">
+                    <?= $escaper->escapeHtml(__('Next page')) ?>
+                </a>
+            <?php endif; ?>
+        </nav>
+    <?php endif; ?>
+</section>

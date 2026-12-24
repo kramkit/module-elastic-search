@@ -1,0 +1,38 @@
+{
+    "acl": "KramKit_ElasticSearch::settings",
+    "cache_types": [
+        "block_html",
+        "full_page"
+    ],
+    "fields": {
+        "match_count": {
+            "path": "kramkit_search/autocomplete/show_count",
+            "title": "Show match count",
+            "scopes": ["default", "websites", "stores"],
+            "value": true,
+            "reason": "Show the number of matches so shoppers know when to refine their query."
+        },
+        "category_path": {
+            "path": "kramkit_search/content/category_path",
+            "title": "Show category paths",
+            "scopes": ["default", "websites", "stores"],
+            "value": true,
+            "reason": "Full paths help distinguish similar categories in a large catalog. In a smaller catalog, shorter labels leave room for more results.",
+            "small_value": false
+        },
+        "submit_button": {
+            "path": "kramkit_search/autocomplete/button",
+            "title": "Show the search button",
+            "scopes": ["default", "websites", "stores"],
+            "value": true,
+            "reason": "Keep a visible way to submit the full search without selecting a suggestion."
+        },
+        "shortcut": {
+            "path": "kramkit_search/autocomplete/shortcut",
+            "title": "Enable the search keyboard shortcut",
+            "scopes": ["default", "websites", "stores"],
+            "value": true,
+            "reason": "Allow keyboard users to focus search quickly. Check the shortcut against your theme before enabling it."
+        }
+    }
+}

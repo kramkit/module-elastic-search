@@ -1,0 +1,58 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$studio = $block->getParentBlock();
+$rule = $block->getData('draft');
+$state = $studio->comparison((int)$rule['rule_id']);
+$comparison = $state['comparison'] ?? [];
+?>
+<fieldset id="kk-search-comparison" class="kk-compare">
+    <legend><?= $escaper->escapeHtml(__('Compare before saving')) ?></legend>
+    <p class="kk-studio-help"><?= $escaper->escapeHtml(__('Check this change against live results without publishing it. Scope, status and the current UTC schedule apply.')) ?></p>
+    <div class="kk-studio-fields">
+        <label><span><?= $escaper->escapeHtml(__('Test query')) ?></span>
+            <input name="test_query" maxlength="255" class="admin__control-text"
+                   value="<?= $escaper->escapeHtmlAttr($state['query'] ?? $rule['phrase']) ?>">
+        </label>
+        <label><span><?= $escaper->escapeHtml(__('Test store view')) ?></span>
+            <select name="test_store" class="admin__control-select">
+                <?php foreach ($studio->stores() as $id => $label): ?>
+                    <option value="<?= (int)$id ?>" <?= $id === (int)($state['store'] ?? $rule['store_id']) ? 'selected' : '' ?>><?= $escaper->escapeHtml($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <button type="submit" class="action-secondary" name="compare" value="1"><?= $escaper->escapeHtml(__('Compare rankings')) ?></button>
+    </div>
+    <?php if ($comparison): ?>
+        <div class="kk-compare-pair" role="status">
+            <?php foreach (['current' => __('Live results'), 'proposed' => __('With this draft')] as $key => $title): ?>
+                <?php $side = $comparison[$key]; ?>
+                <section>
+                    <h3><?= $escaper->escapeHtml($title) ?></h3>
+                    <p><?= $escaper->escapeHtml(__('Query “%1” · %2 products', $side['effective'], $side['total'])) ?></p>
+                    <?php if ($side['rules']): ?>
+                        <p><?= $escaper->escapeHtml(__('Rules applied · %1', implode(', ', $side['rules']))) ?></p>
+                    <?php endif; ?>
+                    <?php if ($side['redirect']): ?>
+                        <p><?= $escaper->escapeHtml(__('Opens %1', $side['redirect'])) ?></p>
+                    <?php endif; ?>
+                    <?php if ($side['banner']): ?>
+                        <p><?= $escaper->escapeHtml($side['banner']) ?></p>
+                    <?php endif; ?>
+                    <ol>
+                        <?php foreach ($side['products'] as $position => $item): ?>
+                            <?php $before = array_search($item['sku'], array_column($comparison['current']['products'], 'sku'), true); ?>
+                            <li>
+                                <?= $escaper->escapeHtml($item['name']) ?>
+                                <?php if ($key === 'proposed' && $before !== $position): ?>
+                                    <strong><?= $escaper->escapeHtml($before === false ? __('New') : __('Previously #%1', $before + 1)) ?></strong>
+                                <?php endif; ?>
+                                <small><?= $escaper->escapeHtml($item['sku']) ?></small>
+                            </li>
+                        <?php endforeach; ?>
+                    </ol>
+                </section>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</fieldset>

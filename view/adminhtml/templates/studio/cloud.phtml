@@ -1,0 +1,59 @@
+<?php
+/** @var \KramKit\ElasticSearch\Block\Adminhtml\Cloud $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$rows = $block->summaries();
+?>
+<section id="kk-search-cloud" class="kk-studio-card kk-cloud" aria-labelledby="kk-cloud-title">
+    <h2 id="kk-cloud-title"><?= $escaper->escapeHtml(__('Cloud AI')) ?></h2>
+    <?php if (!$rows): ?>
+        <p><?= $escaper->escapeHtml(__('Cloud AI is off. Enable it for a store view in Settings to prepare search phrases and review synonym drafts.')) ?></p>
+    <?php else: ?>
+        <div class="kk-cloud-stores">
+            <?php foreach ($rows as $row): ?>
+                <div>
+                    <h3><?= $escaper->escapeHtml($row['name']) ?></h3>
+                    <code><?= $escaper->escapeHtml($row['model']) ?></code>
+                    <p><?= $escaper->escapeHtml($row['status']) ?></p>
+                    <?php if ($row['pending']): ?>
+                        <details>
+                            <summary><?= $escaper->escapeHtml(__('%1 phrases awaiting drafts', count($row['pending']))) ?></summary>
+                            <p><?= $escaper->escapeHtml(implode(', ', array_slice($row['pending'], 0, 20))) ?></p>
+                        </details>
+                    <?php endif; ?>
+                    <meter min="0" max="<?= max(1, $row['limit']) ?>"
+                           value="<?= min($row['limit'], $row['count']) ?>"
+                           aria-label="<?= $escaper->escapeHtmlAttr(__('Daily AI inputs')) ?>"></meter>
+                    <div><?= $escaper->escapeHtml(__('%1 of %2 inputs used today (UTC)', $row['count'], $row['limit'])) ?></div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <form method="post" class="kk-cloud-form" action="<?= $escaper->escapeUrl($block->getUrl('kksearch/studio/cloud')) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getParentBlock()->getFormKey()) ?>"/>
+            <label><?= $escaper->escapeHtml(__('Store view')) ?>
+                <select name="store_id" class="admin__control-select" required>
+                    <?php foreach ($rows as $id => $row): ?>
+                        <option value="<?= (int)$id ?>"><?= $escaper->escapeHtml($row['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label><?= $escaper->escapeHtml(__('Public catalog phrase')) ?>
+                <input type="text" list="kk-cloud-phrases" name="phrase" class="admin__control-text" minlength="2" maxlength="128" required/>
+            </label>
+            <datalist id="kk-cloud-phrases">
+                <?php foreach (array_slice(array_unique(array_merge(...array_values(array_column($rows, 'pending')))), 0, 100) as $phrase): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($phrase) ?>"></option>
+                <?php endforeach; ?>
+            </datalist>
+            <label class="kk-cloud-confirm">
+                <input type="checkbox" name="confirm" value="1" required/>
+                <?= $escaper->escapeHtml(__('I approve sending this phrase to the selected provider. Usage charges may apply.')) ?>
+            </label>
+            <button type="submit" class="action-primary" name="operation" value="synonyms">
+                <?= $escaper->escapeHtml(__('Create synonym draft')) ?>
+            </button>
+            <button type="submit" class="action-secondary" name="operation" value="warm">
+                <?= $escaper->escapeHtml(__('Cache phrase for search')) ?>
+            </button>
+        </form>
+    <?php endif; ?>
+</section>

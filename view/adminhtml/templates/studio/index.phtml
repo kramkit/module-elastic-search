@@ -1,0 +1,36 @@
+<?php
+/** @var \KramKit\ElasticSearch\Block\Adminhtml\Studio $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<div class="kk-search-studio" data-mage-init='{"KramKit_ElasticSearch/js/studio":{}}'>
+    <div class="kk-studio-header">
+        <p><?= $escaper->escapeHtml(__('Shape what shoppers find for specific searches.')) ?></p>
+        <nav class="kk-studio-nav" aria-label="<?= $escaper->escapeHtmlAttr(__('Search Studio navigation')) ?>">
+            <a href="#kk-search-rules"><?= $escaper->escapeHtml(__('Rules')) ?></a>
+            <a href="#kk-search-test"><?= $escaper->escapeHtml(__('Live query test')) ?></a>
+            <a href="#kk-search-transfer"><?= $escaper->escapeHtml(__('Import and export')) ?></a>
+            <?php if ($block->canViewInsights()): ?>
+                <a href="<?= $escaper->escapeUrl($block->getUrl('kksearch/report/index')) ?>">
+                    <?= $escaper->escapeHtml(__('Search Insights')) ?>
+                </a>
+            <?php endif; ?>
+            <?php if ($block->canViewSettings()): ?>
+                <a href="#kk-search-cloud"><?= $escaper->escapeHtml(__('Cloud AI')) ?></a>
+                <a href="<?= $escaper->escapeUrl($block->getUrl('adminhtml/system_config/edit', [
+                    'section' => 'kramkit_search',
+                ])) ?>"><?= $escaper->escapeHtml(__('Settings')) ?></a>
+            <?php endif; ?>
+        </nav>
+    </div>
+
+    <?= $block->getChildHtml('editor') ?>
+    <?= $block->getChildHtml('rules') ?>
+    <?php if ($block->canViewSettings()): ?>
+        <?= $block->getChildHtml('cloud') ?>
+    <?php endif; ?>
+
+    <div class="kk-studio-lower">
+        <?= $block->getChildHtml('test') ?>
+        <?= $block->getChildHtml('transfer') ?>
+    </div>
+</div>
