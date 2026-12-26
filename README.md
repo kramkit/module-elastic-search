@@ -2,6 +2,10 @@
 
 `KramKit_ElasticSearch` is a Magento 2 module for catalog discovery, store-view merchandising and search reporting. It uses Magento's catalog index and built-in search connection. The reference environment is Magento Open Source 2.4.9 with OpenSearch. See [verification](docs/Verification.md) for the runtime coverage and limitations.
 
+## PHP 8.5 compatibility candidate
+
+Version 1.2.1-rc.1 fixes a PHP 8.5 deprecation for standalone template blocks. Test it on staging with the active theme and checkout.
+
 ## What is new in 1.2.0
 
 - [Cloud AI](docs/Cloud.md) adds opt-in OpenAI and Gemini catalogs, cached phrases, per-store limits and reviewable synonym drafts. No key is required for local search.

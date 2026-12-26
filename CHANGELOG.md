@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1-rc.1 · 2026-12-26
+
+- Avoid a PHP 8.5 deprecation when Magento renders a standalone template block without a layout name. Search autocomplete continues to configure recognized header blocks.
+- Added a regression test for the unnamed template path. Use this release candidate to verify the active storefront theme and checkout on staging.
+
 ## 1.2.0
 
 - Added optional OpenAI and Gemini integrations for product and query embeddings, cold and cached matching, daily input quotas, transport backoff and manual or scheduled synonym drafts.
