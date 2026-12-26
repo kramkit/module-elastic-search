@@ -32,7 +32,7 @@ class Autocomplete
 
     public function beforeToHtml(Template $block): void
     {
-        $theme = self::THEMES[$block->getNameInLayout()] ?? null;
+        $theme = self::THEMES[(string)$block->getNameInLayout()] ?? null;
         if ($theme === null || !$this->config->enabled() || $this->config->get('autocomplete/enabled') !== '1') {
             return;
         }
