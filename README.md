@@ -6,6 +6,12 @@
 
 Version 1.2.1-rc.1 fixes a PHP 8.5 deprecation for standalone template blocks. Test it on staging with the active theme and checkout.
 
+From the Magento project root, install the exact candidate through Composer. Keep a single copy of the module. Follow the setup commands below and check the storefront and checkout.
+
+```sh
+composer require kramkit/module-elastic-search:1.2.1-rc.1
+```
+
 ## What is new in 1.2.0
 
 - [Cloud AI](docs/Cloud.md) adds opt-in OpenAI and Gemini catalogs, cached phrases, per-store limits and reviewable synonym drafts. No key is required for local search.
