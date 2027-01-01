@@ -1,5 +1,7 @@
 # KramKit Search Studio
 
+> [Guide](https://kramkit.com/extensions/search-studio/#guide-1.2.1-rc.1) · [Screenshots](https://kramkit.com/extensions/search-studio/#extension-screenshots-title) · [Installation](https://github.com/kramkit/module-elastic-search/blob/v1.2.0/README.md#install) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=search-studio)
+
 `KramKit_ElasticSearch` is a Magento 2 module for catalog discovery, store-view merchandising and search reporting. It uses Magento's catalog index and built-in search connection. The reference environment is Magento Open Source 2.4.9 with OpenSearch. See [verification](docs/Verification.md) for the runtime coverage and limitations.
 
 ## PHP 8.5 compatibility candidate
