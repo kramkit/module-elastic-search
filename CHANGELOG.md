@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1-rc.2
+
+The vector import command reads a bounded local file and rejects oversized input before loading the index.
+
+Use the normal Magento deployment process and clean the affected caches. Verify this prerelease in staging.
+
 ## 1.2.1-rc.1 · 2026-12-26
 
 - Avoid a PHP 8.5 deprecation when Magento renders a standalone template block without a layout name. Search autocomplete continues to configure recognized header blocks.

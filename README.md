@@ -1,17 +1,23 @@
 # KramKit Search Studio
 
-> [Guide](https://kramkit.com/extensions/search-studio/#guide-1.2.1-rc.1) · [Screenshots](https://kramkit.com/extensions/search-studio/#extension-screenshots-title) · [Installation](https://github.com/kramkit/module-elastic-search/blob/v1.2.0/README.md#install) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=search-studio)
+> [Guide](https://kramkit.com/extensions/search-studio/#guide-1.2.1-rc.2) · [Screenshots](https://kramkit.com/extensions/search-studio/#extension-screenshots-title) · [Installation](https://github.com/kramkit/module-elastic-search/blob/v1.2.0/README.md#install) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=search-studio)
+
+## 1.2.1-rc.2 · Staging release
+
+The vector import command reads a bounded local file and rejects oversized input before loading the index.
+
+Test on a staging copy before production use. Use the normal Magento deployment process and clean the affected caches.
 
 `KramKit_ElasticSearch` is a Magento 2 module for catalog discovery, store-view merchandising and search reporting. It uses Magento's catalog index and built-in search connection. The reference environment is Magento Open Source 2.4.9 with OpenSearch. See [verification](docs/Verification.md) for the runtime coverage and limitations.
 
 ## PHP 8.5 compatibility candidate
 
-Version 1.2.1-rc.1 fixes a PHP 8.5 deprecation for standalone template blocks. Test it on staging with the active theme and checkout.
+Version 1.2.1-rc.2 fixes a PHP 8.5 deprecation for standalone template blocks. Test it on staging with the active theme and checkout.
 
 From the Magento project root, install the exact candidate through Composer. Keep a single copy of the module. Follow the setup commands below and check the storefront and checkout.
 
 ```sh
-composer require kramkit/module-elastic-search:1.2.1-rc.1
+composer require kramkit/module-elastic-search:1.2.1-rc.2
 ```
 
 ## What is new in 1.2.0

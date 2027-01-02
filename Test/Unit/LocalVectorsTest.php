@@ -55,7 +55,14 @@ final class LocalVectorsTest extends TestCase
             self::assertSame('a', $vectors->neighbors('shoes', 1, 0.1, 5)[0]['sku']);
             copy($directory . '/kramkit_search_models/store-1.json', $directory . '/kramkit_search_models/store-2.json');
             self::assertSame([], $vectors->neighbors('shoes', 2, 0.1, 5));
-            file_put_contents($directory . '/kramkit_search_models/store-1.json', '{invalid');
+            $path = $directory . '/kramkit_search_models/store-1.json';
+            $contents = file_get_contents($path);
+            $limit = 8 * 1024 * 1024;
+            file_put_contents($path, str_pad($contents, $limit, ' '));
+            self::assertSame('a', $vectors->neighbors('shoes', 1, 0.1, 5)[0]['sku']);
+            file_put_contents($path, ' ', FILE_APPEND);
+            self::assertSame([], $vectors->neighbors('shoes', 1, 0.1, 5));
+            file_put_contents($path, '{invalid');
             self::assertSame([], $vectors->neighbors('shoes', 1, 0.1, 5));
         } finally {
             foreach (glob($directory . '/kramkit_search_models/*') ?: [] as $file) {

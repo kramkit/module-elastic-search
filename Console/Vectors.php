@@ -14,6 +14,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class Vectors extends Command
 {
+    private const MAX_BYTES = 33554432;
+
     public function __construct(
         private readonly StoreManagerInterface $stores,
         private readonly ResourceConnection $resource,
@@ -37,10 +39,17 @@ class Vectors extends Command
     {
         $storeId = (int)$this->stores->getStore($input->getArgument('store'))->getId();
         $path = realpath($input->getArgument('file'));
-        if (!$storeId || !$path || !is_file($path) || !is_readable($path) || filesize($path) > 33554432) {
+        if (!$storeId || !$path || !stream_is_local($path) || !is_file($path) || !is_readable($path)) {
             throw new \InvalidArgumentException('Select a storefront and a readable JSON file up to 32 MiB.');
         }
-        $feed = json_decode(file_get_contents($path), true, 12, JSON_THROW_ON_ERROR);
+        $raw = @file_get_contents($path, false, null, 0, self::MAX_BYTES + 1);
+        if ($raw === false || strlen($raw) > self::MAX_BYTES) {
+            throw new \InvalidArgumentException('Select a storefront and a readable JSON file up to 32 MiB.');
+        }
+        $feed = json_decode($raw, true, 12, JSON_THROW_ON_ERROR);
+        if (!is_array($feed)) {
+            throw new \InvalidArgumentException('The JSON file must contain product and query vectors.');
+        }
         $sets = $this->similarity->build($feed, (float)$input->getOption('threshold'), (int)$input->getOption('limit'));
         $output->writeln(sprintf('%d phrases, %d with matches.', count($sets), count(array_filter($sets))));
         if (!$input->getOption('apply')) {

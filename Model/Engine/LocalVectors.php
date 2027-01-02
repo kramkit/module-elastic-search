@@ -94,7 +94,7 @@ class LocalVectors
             if (!is_file($path) || filesize($path) > self::MAX_BYTES) {
                 return [];
             }
-            $raw = file_get_contents($path);
+            $raw = @file_get_contents($path, false, null, 0, self::MAX_BYTES + 1);
             if ($raw === false || strlen($raw) > self::MAX_BYTES) {
                 return [];
             }
